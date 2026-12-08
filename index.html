@@ -944,20 +944,52 @@
       </section>
 
       <!-- [탭 3] 방류 기록 화면 -->
-      <section id="viewHistory" class="hidden space-y-4">
+      <section id="viewHistory" class="hidden space-y-3.5">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-xs text-slate-500 font-medium">누적 수량 합계 (소화전 · 퇴수밸브 · 누수량)</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div id="historyFilterLabel" class="text-xs text-slate-500 font-medium truncate">누적 수량 합계 (전체)</div>
               <div class="text-2xl font-extrabold text-[#0f4c81] mt-0.5 tabular-nums">
                 <span id="totalHistoryTons">0.00</span> <span class="text-sm font-semibold text-slate-600">m³ (톤)</span>
               </div>
             </div>
-            <div class="flex gap-1.5">
+            <div class="flex gap-1.5 shrink-0">
               <button id="btnCopyReport" type="button" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f4c81] text-xs font-bold transition">보고 복사</button>
               <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">CSV</button>
             </div>
           </div>
+
+          <!-- 목록별 필터 바 -->
+          <div id="historyFilterBar" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
+            <button type="button" data-hfilter="all" class="hfilter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition bg-[#0f4c81] text-white">전체 <span class="hfilter-cnt opacity-80">0</span></button>
+            <button type="button" data-hfilter="hydrant" class="hfilter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition bg-slate-100 text-slate-600">소화전 <span class="hfilter-cnt opacity-80">0</span></button>
+            <button type="button" data-hfilter="valve" class="hfilter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition bg-slate-100 text-slate-600">퇴수밸브 <span class="hfilter-cnt opacity-80">0</span></button>
+            <button type="button" data-hfilter="discharge" class="hfilter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition bg-slate-100 text-slate-600">퇴수량(통합) <span class="hfilter-cnt opacity-80">0</span></button>
+            <button type="button" data-hfilter="leak" class="hfilter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition bg-slate-100 text-slate-600">누수량 <span class="hfilter-cnt opacity-80">0</span></button>
+          </div>
+
+          <!-- 실시간 클라우드 동기화 상태 바 + JSON 백업/병합 -->
+          <div class="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2">
+            <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-200/70">
+              <div class="min-w-0 flex items-center gap-1.5">
+                <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                <span id="syncStatusText" class="text-[11px] text-slate-600 font-semibold truncate">실시간 동기화 미설정 (기기 저장)</span>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button id="btnSyncNow" type="button" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-sky-50 text-[#0f4c81] text-[11px] font-bold transition">지금 동기화</button>
+                <button id="btnGoSyncSettings" type="button" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-[11px] font-semibold transition">설정</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-500 font-medium">수동 파일 백업/합치기</span>
+              <div class="flex gap-1.5">
+                <button id="btnExportSyncJson" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold transition">백업 내보내기</button>
+                <button id="btnImportSyncJson" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition">기록 합치기</button>
+                <input id="inputImportSyncJson" type="file" accept=".json,application/json" class="hidden" />
+              </div>
+            </div>
+          </div>
+
           <div id="clearConfirmBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex items-center justify-between bg-rose-50 px-3 py-2 rounded-xl">
             <span class="text-xs font-semibold text-rose-700">모든 방류 기록을 삭제할까요?</span>
             <div class="flex gap-1.5">
@@ -968,7 +1000,7 @@
         </div>
 
         <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-semibold text-slate-500">저장된 작업 내역</span>
+          <span id="historyListTitle" class="text-xs font-semibold text-slate-500">저장된 작업 내역</span>
           <button id="btnClearHistory" type="button" class="text-xs font-semibold text-rose-600 hover:underline hidden">전체 삭제</button>
         </div>
 
@@ -1067,6 +1099,29 @@
           </div>
         </div>
 
+        <!-- 실시간 팀 동기화 (Google 스프레드시트) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-slate-800">실시간 팀 동기화 (Google 시트)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">같은 URL을 입력한 모든 스마트폰 기록이 실시간 공유됩니다</div>
+            </div>
+            <button id="btnToggleAutoSync" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shrink-0 transition">자동 ON</button>
+          </div>
+          <div>
+            <label for="setSyncWorker" class="block text-xs font-semibold text-slate-600 mb-1">작성자 이름 (선택 · 팀원 구분용)</label>
+            <input id="setSyncWorker" type="text" placeholder="예: 김진영" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="setSyncUrl" class="block text-xs font-semibold text-slate-600 mb-1">Apps Script 웹앱 URL</label>
+            <input id="setSyncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:outline-none" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="setSyncTestStatus" class="text-[11px] text-slate-500 truncate">URL 입력 후 연결 테스트를 눌러주세요.</span>
+            <button id="btnTestCloudSync" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 transition">연결 테스트 · 동기화</button>
+          </div>
+        </div>
+
         <button id="btnResetSettings" type="button" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
           기본 표준값으로 초기화
         </button>
@@ -1151,7 +1206,10 @@
         pressureKgf: 3.0,
         maxTurns: 12,
         coeffC: 0.60,
-        lpmPerTurn: 200
+        lpmPerTurn: 200,
+        syncUrl: 'https://script.google.com/macros/s/AKfycbxF0LRpEyoVUPf2veRXLxvwv9k87TwbkTlHXvPPcwCZhTCVmALqw5xsYA241XTK-PLmEA/exec',
+        syncWorker: '',
+        syncAuto: true
       };
 
       // 밸브 종류별 표준 전개 회전수 테이블 (D13 ~ D1100 전 구경)
@@ -1215,7 +1273,8 @@
       let state = {
         turns: 3,
         minutes: 10,
-        activeTab: 'calc'
+        activeTab: 'calc',
+        historyFilter: 'all'
       };
 
       // 퇴수밸브 전용 상태
@@ -1372,9 +1431,24 @@
         btnSaveValveRecord: document.getElementById('btnSaveValveRecord'),
 
         // 기록 & 설정 요소
+        historyFilterLabel: document.getElementById('historyFilterLabel'),
+        historyFilterBar: document.getElementById('historyFilterBar'),
+        historyListTitle: document.getElementById('historyListTitle'),
         totalHistoryTons: document.getElementById('totalHistoryTons'),
         btnCopyReport: document.getElementById('btnCopyReport'),
         btnExportCsv: document.getElementById('btnExportCsv'),
+        syncStatusDot: document.getElementById('syncStatusDot'),
+        syncStatusText: document.getElementById('syncStatusText'),
+        btnSyncNow: document.getElementById('btnSyncNow'),
+        btnGoSyncSettings: document.getElementById('btnGoSyncSettings'),
+        btnExportSyncJson: document.getElementById('btnExportSyncJson'),
+        btnImportSyncJson: document.getElementById('btnImportSyncJson'),
+        inputImportSyncJson: document.getElementById('inputImportSyncJson'),
+        btnToggleAutoSync: document.getElementById('btnToggleAutoSync'),
+        setSyncWorker: document.getElementById('setSyncWorker'),
+        setSyncUrl: document.getElementById('setSyncUrl'),
+        setSyncTestStatus: document.getElementById('setSyncTestStatus'),
+        btnTestCloudSync: document.getElementById('btnTestCloudSync'),
         btnClearHistory: document.getElementById('btnClearHistory'),
         clearConfirmBar: document.getElementById('clearConfirmBar'),
         btnCancelClear: document.getElementById('btnCancelClear'),
@@ -1492,6 +1566,9 @@
               parsed.pressureKgf = Math.max(0.1, Math.round(parsed.pressureMpa * 10.197 * 10) / 10);
             }
             settings = { ...DEFAULT_SETTINGS, ...parsed };
+            if (!settings.syncUrl || !String(settings.syncUrl).trim()) {
+              settings.syncUrl = DEFAULT_SETTINGS.syncUrl;
+            }
             valveState.pressureKgf = settings.pressureKgf;
           }
           const savedHist = localStorage.getItem(STORAGE_HISTORY_KEY);
@@ -1870,25 +1947,66 @@
         el.setCoeff.value = settings.coeffC;
         el.setLpmPerTurn.value = settings.lpmPerTurn;
         el.setUnitMaxTurns.value = settings.maxTurns;
+        if (el.setSyncWorker) el.setSyncWorker.value = settings.syncWorker || '';
+        if (el.setSyncUrl) el.setSyncUrl.value = settings.syncUrl || '';
+        if (el.btnToggleAutoSync) {
+          const on = settings.syncAuto !== false;
+          el.btnToggleAutoSync.textContent = on ? '자동 ON' : '자동 OFF';
+          el.btnToggleAutoSync.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition ${on ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}`;
+        }
+      }
+
+      const FILTER_META = {
+        all: { label: '전체', summary: '누적 수량 합계 (전체)', filePrefix: '전체기록' },
+        hydrant: { label: '소화전', summary: '소화전 방류량 합계', filePrefix: '소화전_기록' },
+        valve: { label: '퇴수밸브', summary: '퇴수밸브 방류량 합계', filePrefix: '퇴수밸브_기록' },
+        discharge: { label: '퇴수량(통합)', summary: '퇴수량 통합 합계 (소화전+퇴수밸브)', filePrefix: '퇴수량_통합기록' },
+        leak: { label: '누수량', summary: '누수량 합계', filePrefix: '누수량_기록' }
+      };
+
+      function getFilteredHistory(filterKey = state.historyFilter) {
+        if (filterKey === 'hydrant') return history.filter((i) => !i.category || i.category === 'hydrant');
+        if (filterKey === 'valve') return history.filter((i) => i.category === 'valve');
+        if (filterKey === 'discharge') return history.filter((i) => !i.category || i.category === 'hydrant' || i.category === 'valve');
+        if (filterKey === 'leak') return history.filter((i) => i.category === 'leak');
+        return history;
       }
 
       function renderHistory() {
         el.historyBadge.textContent = String(history.length);
-        const totalM3 = history.reduce((acc, item) => acc + item.totalM3, 0);
+        const filtered = getFilteredHistory();
+        const meta = FILTER_META[state.historyFilter] || FILTER_META.all;
+        const totalM3 = filtered.reduce((acc, item) => acc + item.totalM3, 0);
+        el.historyFilterLabel.textContent = `${meta.summary} · ${filtered.length}건`;
+        el.historyListTitle.textContent = `저장된 작업 내역 (${meta.label} ${filtered.length}건)`;
         el.totalHistoryTons.textContent = totalM3.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         el.btnClearHistory.classList.toggle('hidden', history.length === 0);
 
-        if (history.length === 0) {
+        if (el.historyFilterBar) {
+          el.historyFilterBar.querySelectorAll('.hfilter-btn').forEach((btn) => {
+            const key = btn.dataset.hfilter;
+            const cnt = getFilteredHistory(key).length;
+            const cntEl = btn.querySelector('.hfilter-cnt');
+            if (cntEl) cntEl.textContent = String(cnt);
+            const isActive = key === state.historyFilter;
+            const activeCls = key === 'leak'
+              ? 'bg-rose-600 text-white'
+              : (key === 'valve' ? 'bg-teal-600 text-white' : 'bg-[#0f4c81] text-white');
+            btn.className = `hfilter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${isActive ? activeCls : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+          });
+        }
+
+        if (filtered.length === 0) {
           el.historyList.innerHTML = `
             <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
-              <div class="text-slate-400 text-sm font-medium">저장된 방류 기록이 없습니다.</div>
-              <div class="text-slate-400 text-xs mt-1">소화전 또는 퇴수밸브 화면에서 [기록 저장]을 눌러 내역을 누적해 보세요.</div>
+              <div class="text-slate-400 text-sm font-medium">${history.length === 0 ? '저장된 방류 기록이 없습니다.' : `'${meta.label}'에 해당하는 기록이 없습니다.`}</div>
+              <div class="text-slate-400 text-xs mt-1">${history.length === 0 ? '소화전, 퇴수밸브 또는 누수량 화면에서 [기록 저장]을 눌러 내역을 누적해 보세요.' : '상단 필터에서 다른 목록을 선택해 보세요.'}</div>
             </div>
           `;
           return;
         }
 
-        el.historyList.innerHTML = history.map((item) => {
+        el.historyList.innerHTML = filtered.map((item) => {
           const isValve = item.category === 'valve';
           const isLeak = item.category === 'leak';
           const badgeHtml = isLeak
@@ -1907,6 +2025,8 @@
                   ${badgeHtml}
                   <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(item.location)}</span>
                   <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">${escapeHtml(item.timeStr)}</span>
+                  ${item.worker ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold shrink-0">${escapeHtml(item.worker)}</span>` : ''}
+                  ${item.pendingSync ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold shrink-0">대기중</span>` : ''}
                 </div>
                 <div class="text-xs text-slate-500 mt-1">
                   ${detailLine}
@@ -1952,6 +2072,9 @@
         if (tab === 'history') {
           el.clearConfirmBar.classList.add('hidden');
           renderHistory();
+          if (settings.syncUrl && settings.syncAuto !== false) {
+            syncWithCloud(false);
+          }
         }
         if (tab === 'settings') renderSettings();
       }
@@ -2212,8 +2335,8 @@
         const timeStr = `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
         const loc = el.inputLocation.value.trim() || `소화전 작업 #${history.length + 1}`;
 
-        history.unshift({
-          id: String(Date.now()),
+        const newItem = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           category: 'hydrant',
           spec: `D${settings.diameterMm}`,
           location: loc,
@@ -2223,12 +2346,16 @@
           openPct: res.openPct,
           flowLpm: res.flowLpm,
           totalLiters: res.totalLiters,
-          totalM3: res.totalM3
-        });
+          totalM3: res.totalM3,
+          worker: (settings.syncWorker || '').trim(),
+          pendingSync: Boolean(settings.syncUrl && settings.syncAuto !== false)
+        };
+        history.unshift(newItem);
         saveStorage();
         el.inputLocation.value = '';
         renderHistory();
         showToast(`${loc} (${res.totalM3.toFixed(2)} m³) 저장 완료`);
+        if (settings.syncUrl && settings.syncAuto !== false) pushRecordToCloud(newItem);
       });
 
       // [퇴수밸브] 기록 저장
@@ -2244,8 +2371,8 @@
         const timeStr = `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
         const loc = el.inputValveLocation.value.trim() || `퇴수밸브 #${history.length + 1}`;
 
-        history.unshift({
-          id: String(Date.now()),
+        const newItem = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           category: 'valve',
           spec: `${vInfo.name} D${valveState.diameterMm}`,
           location: loc,
@@ -2255,12 +2382,16 @@
           openPct: res.openPct,
           flowLpm: res.flowLpm,
           totalLiters: res.totalLiters,
-          totalM3: res.totalM3
-        });
+          totalM3: res.totalM3,
+          worker: (settings.syncWorker || '').trim(),
+          pendingSync: Boolean(settings.syncUrl && settings.syncAuto !== false)
+        };
+        history.unshift(newItem);
         saveStorage();
         el.inputValveLocation.value = '';
         renderHistory();
         showToast(`${loc} (${res.totalM3.toFixed(2)} m³) 저장 완료`);
+        if (settings.syncUrl && settings.syncAuto !== false) pushRecordToCloud(newItem);
       });
 
       // 기록 개별 삭제 (이벤트 위임)
@@ -2272,6 +2403,7 @@
         saveStorage();
         renderHistory();
         showToast('기록이 삭제되었습니다.');
+        if (settings.syncUrl && settings.syncAuto !== false) postCloudAction({ action: 'delete', id });
       });
 
       // 전체 삭제 확인바
@@ -2283,37 +2415,55 @@
         el.clearConfirmBar.classList.add('hidden');
         renderHistory();
         showToast('모든 기록이 삭제되었습니다.');
+        if (settings.syncUrl && settings.syncAuto !== false) postCloudAction({ action: 'clear' });
       });
 
-      // 보고 텍스트 복사
+      // 기록 목록 필터 전환
+      if (el.historyFilterBar) {
+        el.historyFilterBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('.hfilter-btn');
+          if (!btn) return;
+          state.historyFilter = btn.dataset.hfilter || 'all';
+          renderHistory();
+        });
+      }
+
+      // 보고 텍스트 복사 (현재 선택된 필터 목록 기준)
       el.btnCopyReport.addEventListener('click', () => {
-        if (history.length === 0) {
+        const list = getFilteredHistory();
+        const meta = FILTER_META[state.historyFilter] || FILTER_META.all;
+        if (list.length === 0) {
           showToast('복사할 기록이 없습니다.');
           return;
         }
-        const totalM3 = history.reduce((acc, i) => acc + i.totalM3, 0);
+        const totalM3 = list.reduce((acc, i) => acc + i.totalM3, 0);
         const lines = [
-          '[상수도 방류량 작업 보고]',
-          `총 작업 건수: ${history.length}건`,
-          `누적 방류량: ${totalM3.toFixed(2)} m³ (톤)`,
+          `[${meta.label} 작업 보고]`,
+          `총 작업 건수: ${list.length}건`,
+          `누적 수량: ${totalM3.toFixed(2)} m³ (톤)`,
           ''
         ];
-        history.forEach((item, idx) => {
+        list.forEach((item, idx) => {
           const catLabel = item.category === 'leak' ? '누수량' : (item.category === 'valve' ? '퇴수밸브' : '소화전');
           const specStr = item.spec ? ` [${item.spec}]` : '';
-          lines.push(`${idx + 1}. (${catLabel}) ${item.location}${specStr} (${item.timeStr}) - ${item.turns}회전(${item.openPct}%) / ${item.minutes}분 → ${item.totalM3.toFixed(2)} m³`);
+          const detailStr = item.category === 'leak'
+            ? `${item.durText || (item.minutes + '분')}`
+            : `${item.turns}회전(${item.openPct}%) / ${item.minutes}분`;
+          lines.push(`${idx + 1}. (${catLabel}) ${item.location}${specStr} (${item.timeStr}) - ${detailStr} → ${item.totalM3.toFixed(2)} m³`);
         });
         copyText(lines.join('\n'));
       });
 
-      // CSV 내보내기
+      // CSV 내보내기 (현재 선택된 필터 목록 기준)
       el.btnExportCsv.addEventListener('click', () => {
-        if (history.length === 0) {
+        const list = getFilteredHistory();
+        const meta = FILTER_META[state.historyFilter] || FILTER_META.all;
+        if (list.length === 0) {
           showToast('내보낼 기록이 없습니다.');
           return;
         }
-        const header = ['일시', '구분', '규격/종류', '위치/메모', '회전수', '개도율(%)', '방류시간(분)', '분당유량(L/min)', '방류량(m3)', '방류량(L)'];
-        const rows = history.map((i) => [
+        const header = ['일시', '구분', '규격/종류', '위치/메모', '회전수', '개도율(%)', '시간(분)', '분당유량(L/min)', '수량(m3)', '수량(L)'];
+        const rows = list.map((i) => [
           i.timeStr,
           i.category === 'leak' ? '누수량' : (i.category === 'valve' ? '퇴수밸브' : '소화전'),
           `"${String(i.spec || '').replace(/"/g, '""')}"`,
@@ -2321,12 +2471,70 @@
           i.turns,
           i.openPct,
           i.minutes,
-          Math.round(i.flowLpm),
+          i.category === 'leak' ? i.flowLpm.toFixed(1) : Math.round(i.flowLpm),
           i.totalM3.toFixed(2),
           Math.round(i.totalLiters)
         ].join(','));
         const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
-        saveDownloadFile(`방류기록_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;', csvContent, false);
+        saveDownloadFile(`${meta.filePrefix}_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;', csvContent, false);
+      });
+
+      // 팀 기록 백업 내보내기 (JSON)
+      el.btnExportSyncJson.addEventListener('click', () => {
+        if (history.length === 0) {
+          showToast('내보낼 기록이 없습니다.');
+          return;
+        }
+        const payload = JSON.stringify({
+          app: 'water-quantity-calc',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          records: history
+        }, null, 2);
+        saveDownloadFile(`수량기록_공유백업_${new Date().toISOString().slice(0, 10)}.json`, 'application/json;charset=utf-8;', payload, false);
+      });
+
+      // 팀 기록 합치기 (JSON 파일 불러와 중복 없이 병합)
+      el.btnImportSyncJson.addEventListener('click', () => {
+        el.inputImportSyncJson.value = '';
+        el.inputImportSyncJson.click();
+      });
+
+      el.inputImportSyncJson.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : null);
+            if (!incoming) {
+              showToast('올바른 수량 기록 백업 파일(.json)이 아닙니다.');
+              return;
+            }
+            const existingKeys = new Set(history.map((i) => `${i.id}|${i.timeStr}|${i.location}|${Number(i.totalM3).toFixed(2)}`));
+            const existingIds = new Set(history.map((i) => String(i.id)));
+            let addedCount = 0;
+            incoming.forEach((item) => {
+              if (!item || typeof item !== 'object' || typeof item.totalM3 !== 'number') return;
+              const idStr = String(item.id || Date.now() + '_' + Math.random());
+              const keyStr = `${idStr}|${item.timeStr || ''}|${item.location || ''}|${Number(item.totalM3).toFixed(2)}`;
+              if (!existingIds.has(idStr) && !existingKeys.has(keyStr)) {
+                history.push({ ...item, id: idStr });
+                existingIds.add(idStr);
+                existingKeys.add(keyStr);
+                addedCount += 1;
+              }
+            });
+            history.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+            saveStorage();
+            renderHistory();
+            showToast(addedCount > 0 ? `신규 기록 ${addedCount}건 병합 완료 (총 ${history.length}건)` : '새로운 기록이 없거나 이미 모두 반영되어 있습니다.');
+          } catch (err) {
+            showToast('백업 파일을 읽는 중 오류가 발생했습니다.');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
       });
 
       // 유량 특성 곡선 전환 (소화전·퇴수밸브·설정 동기화)
@@ -3866,8 +4074,8 @@
         const timeStr = `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
         const loc = el.inputLeakLocation.value.trim() || `누수 지점 #${history.length + 1}`;
 
-        history.unshift({
-          id: String(Date.now()),
+        const newItem = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           category: 'leak',
           spec: `${pInfo.code} D${leakState.diameterMm} ${res.holeDesc}`,
           durText: res.durText,
@@ -3878,12 +4086,16 @@
           openPct: 100,
           flowLpm: res.flowLpm,
           totalLiters: res.totalLiters,
-          totalM3: res.totalM3
-        });
+          totalM3: res.totalM3,
+          worker: (settings.syncWorker || '').trim(),
+          pendingSync: Boolean(settings.syncUrl && settings.syncAuto !== false)
+        };
+        history.unshift(newItem);
         saveStorage();
         el.inputLeakLocation.value = '';
         renderHistory();
         showToast(`${loc} (${res.totalM3.toFixed(2)} m³) 저장 완료`);
+        if (settings.syncUrl && settings.syncAuto !== false) pushRecordToCloud(newItem);
       });
       el.btnCloseFormula.addEventListener('click', () => el.formulaModal.classList.add('hidden'));
       el.formulaModal.addEventListener('click', (e) => {
@@ -3907,6 +4119,152 @@
         if (e.target === el.androidModal) el.androidModal.classList.add('hidden');
       });
 
+      // ============================================================
+      // 실시간 클라우드 동기화 엔진 (Google Apps Script 웹앱 연동)
+      // ============================================================
+      let isCloudSyncing = false;
+
+      function setSyncStatusUi(stateKey, msg) {
+        if (!el.syncStatusDot || !el.syncStatusText) return;
+        const dotMap = {
+          idle: 'bg-slate-400',
+          syncing: 'bg-amber-500 animate-pulse',
+          ok: 'bg-emerald-500',
+          err: 'bg-rose-500'
+        };
+        el.syncStatusDot.className = `w-2 h-2 rounded-full shrink-0 ${dotMap[stateKey] || 'bg-slate-400'}`;
+        el.syncStatusText.textContent = msg;
+        if (el.setSyncTestStatus && (stateKey === 'ok' || stateKey === 'err' || stateKey === 'syncing')) {
+          el.setSyncTestStatus.textContent = msg;
+        }
+      }
+
+      async function postCloudAction(payload) {
+        const url = (settings.syncUrl || '').trim();
+        if (!url || !url.startsWith('https://')) return false;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          return Boolean(data && data.ok);
+        } catch (err) {
+          return false;
+        }
+      }
+
+      async function pushRecordToCloud(item) {
+        setSyncStatusUi('syncing', '클라우드에 저장 전송 중...');
+        const ok = await postCloudAction({ action: 'add', record: item });
+        if (ok) {
+          item.pendingSync = false;
+          saveStorage();
+          renderHistory();
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          setSyncStatusUi('ok', `실시간 연결됨 · ${hh}:${mm}:${ss}`);
+        } else {
+          setSyncStatusUi('err', '오프라인 대기 (다음 동기화 시 자동 전송)');
+        }
+      }
+
+      async function syncWithCloud(showFeedback) {
+        const url = (settings.syncUrl || '').trim();
+        if (!url) {
+          setSyncStatusUi('idle', '실시간 동기화 미설정 (기기 저장)');
+          if (showFeedback) showToast('설정 탭에서 Apps Script 웹앱 URL을 먼저 입력해 주세요.');
+          return;
+        }
+        if (!url.startsWith('https://')) {
+          setSyncStatusUi('err', 'URL은 https://로 시작해야 합니다.');
+          if (showFeedback) showToast('올바른 https:// 웹앱 URL을 입력해 주세요.');
+          return;
+        }
+        if (isCloudSyncing) return;
+        isCloudSyncing = true;
+        setSyncStatusUi('syncing', '실시간 동기화 중...');
+
+        try {
+          // 1. 아직 업로드되지 않은 로컬 대기 기록 먼저 전송
+          const pending = history.filter((i) => i.pendingSync);
+          if (pending.length > 0) {
+            const uploaded = await postCloudAction({ action: 'batchAdd', records: pending });
+            if (uploaded) {
+              history.forEach((i) => { i.pendingSync = false; });
+            }
+          }
+
+          // 2. 클라우드 최신 목록 조회
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}action=list&t=${Date.now()}`);
+          const data = await res.json();
+          if (!data || !data.ok || !Array.isArray(data.records)) {
+            throw new Error(data?.error || '응답 형식 오류');
+          }
+
+          const cloudIds = new Set(data.records.map((r) => String(r.id)));
+          const stillPending = history.filter((i) => i.pendingSync && !cloudIds.has(String(i.id)));
+          const merged = [...stillPending, ...data.records.map((r) => ({ ...r, pendingSync: false }))];
+          merged.sort((a, b) => {
+            const ta = parseInt(String(a.id).split('_')[0], 10) || 0;
+            const tb = parseInt(String(b.id).split('_')[0], 10) || 0;
+            return tb - ta;
+          });
+
+          history = merged;
+          saveStorage();
+          renderHistory();
+
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          setSyncStatusUi('ok', `실시간 연결됨 · ${hh}:${mm}:${ss}`);
+          if (showFeedback) showToast(`동기화 완료 (총 ${history.length}건)`);
+        } catch (err) {
+          setSyncStatusUi('err', '연결 실패 (로컬 기록 유지됨)');
+          if (showFeedback) showToast('클라우드 연결에 실패했습니다. URL과 배포 권한을 확인해 주세요.');
+        } finally {
+          isCloudSyncing = false;
+        }
+      }
+
+      if (el.btnSyncNow) el.btnSyncNow.addEventListener('click', () => syncWithCloud(true));
+      if (el.btnGoSyncSettings) el.btnGoSyncSettings.addEventListener('click', () => switchTab('settings'));
+      if (el.btnTestCloudSync) el.btnTestCloudSync.addEventListener('click', () => syncWithCloud(true));
+      if (el.setSyncWorker) {
+        el.setSyncWorker.addEventListener('input', (e) => {
+          settings.syncWorker = e.target.value;
+          saveStorage();
+        });
+      }
+      if (el.setSyncUrl) {
+        el.setSyncUrl.addEventListener('input', (e) => {
+          settings.syncUrl = e.target.value.trim();
+          saveStorage();
+          if (!settings.syncUrl) setSyncStatusUi('idle', '실시간 동기화 미설정 (기기 저장)');
+        });
+      }
+      if (el.btnToggleAutoSync) {
+        el.btnToggleAutoSync.addEventListener('click', () => {
+          settings.syncAuto = settings.syncAuto === false;
+          saveStorage();
+          renderSettings();
+          showToast(settings.syncAuto ? '실시간 자동 동기화가 켜졌습니다.' : '자동 동기화가 꺼졌습니다.');
+        });
+      }
+
+      // 15초 주기 자동 동기화 (화면이 활성화되어 있을 때만)
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && settings.syncUrl && settings.syncAuto !== false) {
+          syncWithCloud(false);
+        }
+      }, 15000);
+
       // 초기화 실행
       loadStorage();
       el.inputValvePressure.value = valveState.pressureKgf;
@@ -3917,6 +4275,11 @@
       renderCalc();
       renderValve();
       renderLeak();
+      if (settings.syncUrl && settings.syncAuto !== false) {
+        syncWithCloud(false);
+      } else {
+        setSyncStatusUi('idle', '실시간 동기화 미설정 (기기 저장)');
+      }
     })();
   </script>
 </body>
