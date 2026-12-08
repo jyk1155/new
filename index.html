@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="방류량 계산기" />
-  <title>방류량 계산기</title>
+  <meta name="apple-mobile-web-app-title" content="수량 계산기" />
+  <title>수량 계산기</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
@@ -71,7 +71,7 @@
             </svg>
           </div>
           <div>
-            <h1 class="text-base font-bold leading-tight tracking-tight">방류량 계산기</h1>
+            <h1 class="text-base font-bold leading-tight tracking-tight">수량 계산기</h1>
             <p class="text-[11px] text-sky-200 leading-tight mt-0.5">소화전 · 퇴수밸브 · 누수량 통합 산정</p>
           </div>
         </div>
@@ -729,12 +729,22 @@
               </div>
             </div>
 
+            <!-- 사진 확대/축소 컨트롤 바 -->
+            <div class="flex items-center justify-between gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl">
+              <span class="text-[11px] font-semibold text-slate-600">확대/이동 <span class="text-[10px] text-slate-400">(두 손가락 핀치 가능)</span></span>
+              <div class="flex items-center gap-1">
+                <button id="btnZoomOut" type="button" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center hover:bg-slate-50" aria-label="사진 축소">−</button>
+                <button id="btnZoomReset" type="button" class="px-2 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px] tabular-nums hover:bg-slate-50">1.0×</button>
+                <button id="btnZoomIn" type="button" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center hover:bg-slate-50" aria-label="사진 확대">+</button>
+              </div>
+            </div>
+
             <div class="relative rounded-xl overflow-hidden border border-slate-300 bg-slate-900 select-none">
               <canvas id="photoMeasureCanvas" class="w-full block touch-none cursor-crosshair"></canvas>
             </div>
 
             <div class="text-[10px] text-slate-500 flex flex-wrap items-center justify-between gap-1 px-0.5">
-              <span><strong class="text-blue-600">● 파란점</strong>: 관 양끝 외경 &nbsp;|&nbsp; <strong class="text-rose-600">● 빨간점</strong>: 누수공</span>
+              <span><strong class="text-blue-600">● 파란선</strong>: 관 외경 &nbsp;|&nbsp; <strong class="text-rose-600">● 빨간 원/사각형</strong>: 누수공(가운데 드래그 이동)</span>
               <span id="photoScaleHint" class="tabular-nums text-slate-400">척도 계산중</span>
             </div>
 
@@ -1347,6 +1357,9 @@
         photoMeasureCanvas: document.getElementById('photoMeasureCanvas'),
         photoScaleHint: document.getElementById('photoScaleHint'),
         photoMeasureResult: document.getElementById('photoMeasureResult'),
+        btnZoomOut: document.getElementById('btnZoomOut'),
+        btnZoomReset: document.getElementById('btnZoomReset'),
+        btnZoomIn: document.getElementById('btnZoomIn'),
         btnResetPhotoLines: document.getElementById('btnResetPhotoLines'),
         btnApplyPhotoMeasure: document.getElementById('btnApplyPhotoMeasure'),
         btnSavePhotoJpg: document.getElementById('btnSavePhotoJpg'),
@@ -2649,7 +2662,7 @@
         ctx.fillText(r.title, padX, 52);
         ctx.fillStyle = '#bae6fd';
         ctx.font = fSub;
-        ctx.fillText(`산출일시: ${r.dateStr}  |  방류량 계산기`, padX, 84);
+        ctx.fillText(`산출일시: ${r.dateStr}  |  수량 계산기`, padX, 84);
 
         let y = 142;
 
@@ -2768,29 +2781,60 @@
 
       const photoState = {
         img: null,
-        mode: 'circle', // 'circle' | 'crack'
+        mode: 'circle', // 'circle' (원형) | 'crack' (직사각형)
         odCm: 11.8,
-        // 정규화 좌표 (0 ~ 1)
+        zoom: 1.0,
+        panX: 0, // normalized image offset (0..1)
+        panY: 0,
+        // 정규화 이미지 좌표 (0 ~ 1)
         pts: {
-          p1: { x: 0.18, y: 0.30 },
-          p2: { x: 0.82, y: 0.30 },
-          h1: { x: 0.42, y: 0.62 },
-          h2: { x: 0.58, y: 0.62 },
-          c1: { x: 0.50, y: 0.54 },
-          c2: { x: 0.50, y: 0.70 }
+          p1: { x: 0.18, y: 0.28 },
+          p2: { x: 0.82, y: 0.28 },
+          h1: { x: 0.43, y: 0.60 },
+          h2: { x: 0.57, y: 0.60 },
+          r1: { x: 0.40, y: 0.54 },
+          r2: { x: 0.60, y: 0.66 }
         },
-        draggingKey: null
+        draggingKey: null, // 'p1'|'p2'|'h1'|'h2'|'r1'|'r2'|'moveCircle'|'moveRect'|'pan'
+        dragStartImg: null,
+        dragStartScreen: null,
+        dragStartPan: null,
+        dragStartShape: null,
+        pinchStartDist: null,
+        pinchStartZoom: 1.0
       };
 
       function resetPhotoHandles() {
         photoState.pts = {
           p1: { x: 0.18, y: 0.28 },
           p2: { x: 0.82, y: 0.28 },
-          h1: { x: 0.42, y: 0.62 },
-          h2: { x: 0.58, y: 0.62 },
-          c1: { x: 0.50, y: 0.54 },
-          c2: { x: 0.50, y: 0.70 }
+          h1: { x: 0.43, y: 0.60 },
+          h2: { x: 0.57, y: 0.60 },
+          r1: { x: 0.40, y: 0.54 },
+          r2: { x: 0.60, y: 0.66 }
         };
+      }
+
+      function clampPan() {
+        const maxPan = Math.max(0, 1 - 1 / photoState.zoom);
+        photoState.panX = Math.max(0, Math.min(maxPan, photoState.panX));
+        photoState.panY = Math.max(0, Math.min(maxPan, photoState.panY));
+      }
+
+      function setPhotoZoom(newZoom, centerNormX, centerNormY) {
+        const prevZ = photoState.zoom;
+        const z = Math.max(1.0, Math.min(5.0, Math.round(newZoom * 10) / 10));
+        const cx = centerNormX !== undefined ? centerNormX : 0.5;
+        const cy = centerNormY !== undefined ? centerNormY : 0.5;
+        // 화면 중심(cx, cy)이 같은 이미지 지점을 가리키도록 pan 보정
+        const imgX = photoState.panX + cx / prevZ;
+        const imgY = photoState.panY + cy / prevZ;
+        photoState.zoom = z;
+        photoState.panX = imgX - cx / z;
+        photoState.panY = imgY - cy / z;
+        clampPan();
+        el.btnZoomReset.textContent = `${photoState.zoom.toFixed(1)}×`;
+        drawPhotoMeasure();
       }
 
       function syncPhotoOdFromPipe() {
@@ -2801,23 +2845,144 @@
 
       function computePhotoMetrics() {
         const cvs = el.photoMeasureCanvas;
-        const w = cvs.width || 600;
-        const h = cvs.height || 450;
+        const w = cvs.width || 720;
+        const h = cvs.height || 540;
         const distPx = (a, b) => Math.hypot((a.x - b.x) * w, (a.y - b.y) * h);
         const pipePx = Math.max(1, distPx(photoState.pts.p1, photoState.pts.p2));
         const odCm = Math.max(0.5, Number(photoState.odCm) || 10);
         const pxPerCm = pipePx / odCm;
-        const holePx = distPx(photoState.pts.h1, photoState.pts.h2);
-        const holeCm = holePx / pxPerCm;
-        const crackHPx = distPx(photoState.pts.c1, photoState.pts.c2);
-        const crackHCm = crackHPx / pxPerCm;
 
         if (photoState.mode === 'circle') {
+          const holePx = distPx(photoState.pts.h1, photoState.pts.h2);
+          const holeCm = holePx / pxPerCm;
           const areaCm2 = Math.PI * Math.pow(holeCm / 2, 2);
-          return { pxPerCm, holeCm, crackHCm, areaCm2 };
+          return { pxPerCm, holeCm, crackWCm: holeCm, crackHCm: holeCm, areaCm2 };
         }
-        const areaCm2 = holeCm * crackHCm;
-        return { pxPerCm, holeCm, crackHCm, areaCm2 };
+        const rectWPx = Math.abs(photoState.pts.r2.x - photoState.pts.r1.x) * w;
+        const rectHPx = Math.abs(photoState.pts.r2.y - photoState.pts.r1.y) * h;
+        const crackWCm = Math.max(rectWPx, rectHPx) / pxPerCm;
+        const crackHCm = Math.min(rectWPx, rectHPx) / pxPerCm;
+        const areaCm2 = crackWCm * crackHCm;
+        return { pxPerCm, holeCm: crackWCm, crackWCm, crackHCm, areaCm2 };
+      }
+
+      function renderPhotoToContext(ctx, w, h, useZoom) {
+        const z = useZoom ? photoState.zoom : 1.0;
+        const px = useZoom ? photoState.panX : 0;
+        const py = useZoom ? photoState.panY : 0;
+        const toScreen = (pt) => ({
+          x: (pt.x - px) * z * w,
+          y: (pt.y - py) * z * h
+        });
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        ctx.drawImage(
+          photoState.img,
+          px * photoState.img.width,
+          py * photoState.img.height,
+          photoState.img.width / z,
+          photoState.img.height / z,
+          0, 0, w, h
+        );
+        ctx.restore();
+
+        const m = computePhotoMetrics();
+
+        function drawHandle(sx, sy, color, radius) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sx, sy, radius || 13, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawTag(cx, cy, label) {
+          ctx.save();
+          ctx.font = 'bold 16px "Noto Sans KR", sans-serif';
+          const tw = ctx.measureText(label).width;
+          const bx = Math.max(6, Math.min(w - tw - 22, cx - tw / 2 - 8));
+          const by = Math.max(6, Math.min(h - 28, cy - 22));
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+          ctx.fillRect(bx, by, tw + 16, 24);
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, bx + 8, by + 17);
+          ctx.restore();
+        }
+
+        // 1) 파란 기준선: 관 외경(OD)
+        const sp1 = toScreen(photoState.pts.p1);
+        const sp2 = toScreen(photoState.pts.p2);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(sp1.x, sp1.y); ctx.lineTo(sp2.x, sp2.y); ctx.stroke();
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(sp1.x, sp1.y); ctx.lineTo(sp2.x, sp2.y); ctx.stroke();
+        ctx.restore();
+        drawHandle(sp1.x, sp1.y, '#2563eb', 13);
+        drawHandle(sp2.x, sp2.y, '#2563eb', 13);
+        drawTag((sp1.x + sp2.x) / 2, (sp1.y + sp2.y) / 2 - 12, `관 외경 ${Number(photoState.odCm).toFixed(1)}cm`);
+
+        // 2) 누수공 도형: 원형공(원) 또는 균열(직사각형)
+        if (photoState.mode === 'circle') {
+          const sh1 = toScreen(photoState.pts.h1);
+          const sh2 = toScreen(photoState.pts.h2);
+          const cx = (sh1.x + sh2.x) / 2;
+          const cy = (sh1.y + sh2.y) / 2;
+          const r = Math.hypot(sh2.x - sh1.x, sh2.y - sh1.y) / 2;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(225, 29, 72, 0.24)';
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#e11d48';
+          ctx.stroke();
+
+          // 지름 안내 점선
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+          ctx.beginPath(); ctx.moveTo(sh1.x, sh1.y); ctx.lineTo(sh2.x, sh2.y); ctx.stroke();
+          ctx.restore();
+
+          drawHandle(sh1.x, sh1.y, '#e11d48', 12);
+          drawHandle(sh2.x, sh2.y, '#e11d48', 12);
+          // 중심 이동 표시점
+          drawHandle(cx, cy, 'rgba(225, 29, 72, 0.65)', 6);
+          drawTag(cx, cy - r - 8, `원형 Ø ${m.holeCm.toFixed(2)}cm`);
+        } else {
+          const sr1 = toScreen(photoState.pts.r1);
+          const sr2 = toScreen(photoState.pts.r2);
+          const rx = Math.min(sr1.x, sr2.x);
+          const ry = Math.min(sr1.y, sr2.y);
+          const rw = Math.abs(sr2.x - sr1.x);
+          const rh = Math.abs(sr2.y - sr1.y);
+          const cx = rx + rw / 2;
+          const cy = ry + rh / 2;
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#e11d48';
+          ctx.strokeRect(rx, ry, rw, rh);
+          ctx.restore();
+
+          drawHandle(sr1.x, sr1.y, '#e11d48', 12);
+          drawHandle(sr2.x, sr2.y, '#e11d48', 12);
+          drawHandle(cx, cy, 'rgba(245, 158, 11, 0.85)', 6);
+          drawTag(cx, ry - 8, `균열 ${m.crackWCm.toFixed(2)}×${m.crackHCm.toFixed(2)}cm`);
+        }
+        return m;
       }
 
       function drawPhotoMeasure() {
@@ -2828,58 +2993,16 @@
         const ratio = photoState.img.height / photoState.img.width;
         cvs.width = maxW;
         cvs.height = Math.round(maxW * ratio);
-        const w = cvs.width;
-        const h = cvs.height;
 
-        ctx.clearRect(0, 0, w, h);
-        ctx.drawImage(photoState.img, 0, 0, w, h);
+        const m = renderPhotoToContext(ctx, cvs.width, cvs.height, true);
 
-        const m = computePhotoMetrics();
-
-        function drawLineWithHandles(a, b, color, label) {
-          const ax = a.x * w, ay = a.y * h;
-          const bx = b.x * w, by = b.y * h;
-          ctx.save();
-          ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-          ctx.lineWidth = 6;
-          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
-
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
-
-          [ [ax, ay], [bx, by] ].forEach(([px, py]) => {
-            ctx.beginPath();
-            ctx.arc(px, py, 14, 0, Math.PI * 2);
-            ctx.fillStyle = color;
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#ffffff';
-            ctx.stroke();
-          });
-
-          const mx = (ax + bx) / 2;
-          const my = (ay + by) / 2 - 18;
-          ctx.font = 'bold 16px "Noto Sans KR", sans-serif';
-          const tw = ctx.measureText(label).width;
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
-          ctx.fillRect(mx - tw / 2 - 8, my - 16, tw + 16, 24);
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.fillText(label, mx, my + 2);
-          ctx.restore();
-        }
-
-        drawLineWithHandles(photoState.pts.p1, photoState.pts.p2, '#2563eb', `관 외경 ${Number(photoState.odCm).toFixed(1)}cm`);
         if (photoState.mode === 'circle') {
-          drawLineWithHandles(photoState.pts.h1, photoState.pts.h2, '#e11d48', `Ø ${m.holeCm.toFixed(2)}cm`);
-          el.photoMeasureResult.textContent = `Ø ${m.holeCm.toFixed(2)} cm (${m.areaCm2.toFixed(3)} cm²)`;
+          el.photoMeasureResult.textContent = `원형 Ø ${m.holeCm.toFixed(2)} cm (${m.areaCm2.toFixed(3)} cm²)`;
         } else {
-          drawLineWithHandles(photoState.pts.h1, photoState.pts.h2, '#e11d48', `길이 ${m.holeCm.toFixed(2)}cm`);
-          drawLineWithHandles(photoState.pts.c1, photoState.pts.c2, '#f59e0b', `폭 ${m.crackHCm.toFixed(2)}cm`);
-          el.photoMeasureResult.textContent = `${m.holeCm.toFixed(2)} × ${m.crackHCm.toFixed(2)} cm (${m.areaCm2.toFixed(3)} cm²)`;
+          el.photoMeasureResult.textContent = `직사각형 ${m.crackWCm.toFixed(2)} × ${m.crackHCm.toFixed(2)} cm (${m.areaCm2.toFixed(3)} cm²)`;
         }
         el.photoScaleHint.textContent = `척도: 1cm ≈ ${Math.round(m.pxPerCm)}px`;
+        el.btnZoomReset.textContent = `${photoState.zoom.toFixed(1)}×`;
 
         el.btnPhotoModeCircle.className = photoState.mode === 'circle'
           ? 'px-2 py-1 rounded-md text-[10px] font-bold bg-rose-600 text-white'
@@ -2889,41 +3012,160 @@
           : 'px-2 py-1 rounded-md text-[10px] font-bold bg-slate-200 text-slate-600';
       }
 
-      function getCanvasNormPos(evt) {
+      function getScreenNormPos(evt) {
         const rect = el.photoMeasureCanvas.getBoundingClientRect();
         const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
         const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
         return {
-          x: Math.max(0.02, Math.min(0.98, (clientX - rect.left) / rect.width)),
-          y: Math.max(0.02, Math.min(0.98, (clientY - rect.top) / rect.height))
+          sx: (clientX - rect.left) / rect.width,
+          sy: (clientY - rect.top) / rect.height
+        };
+      }
+
+      function screenToImgNorm(sx, sy) {
+        return {
+          x: Math.max(0.01, Math.min(0.99, photoState.panX + sx / photoState.zoom)),
+          y: Math.max(0.01, Math.min(0.99, photoState.panY + sy / photoState.zoom))
+        };
+      }
+
+      function imgToScreenNorm(pt) {
+        return {
+          sx: (pt.x - photoState.panX) * photoState.zoom,
+          sy: (pt.y - photoState.panY) * photoState.zoom
         };
       }
 
       function startPhotoDrag(evt) {
         if (!photoState.img) return;
-        const pos = getCanvasNormPos(evt);
-        const keys = photoState.mode === 'circle' ? ['p1', 'p2', 'h1', 'h2'] : ['p1', 'p2', 'h1', 'h2', 'c1', 'c2'];
+        // 두 손가락 핀치 줌 시작
+        if (evt.touches && evt.touches.length === 2) {
+          photoState.draggingKey = null;
+          photoState.pinchStartDist = Math.hypot(
+            evt.touches[0].clientX - evt.touches[1].clientX,
+            evt.touches[0].clientY - evt.touches[1].clientY
+          );
+          photoState.pinchStartZoom = photoState.zoom;
+          if (evt.cancelable) evt.preventDefault();
+          return;
+        }
+
+        const { sx, sy } = getScreenNormPos(evt);
+        const imgPos = screenToImgNorm(sx, sy);
+        const keys = photoState.mode === 'circle' ? ['p1', 'p2', 'h1', 'h2'] : ['p1', 'p2', 'r1', 'r2'];
+
+        // 1) 꼭짓점 핸들 우선 감지 (화면 기준 반경 0.08)
         let nearest = null;
-        let minDist = 0.09; // 터치 반경 넉넉하게 허용
+        let minDist = 0.08;
         keys.forEach((k) => {
-          const d = Math.hypot(photoState.pts[k].x - pos.x, photoState.pts[k].y - pos.y);
+          const sp = imgToScreenNorm(photoState.pts[k]);
+          const d = Math.hypot(sp.sx - sx, sp.sy - sy);
           if (d < minDist) { minDist = d; nearest = k; }
         });
+
         if (nearest) {
           photoState.draggingKey = nearest;
+          if (evt.cancelable) evt.preventDefault();
+          return;
+        }
+
+        // 2) 원형 또는 사각형 내부/중앙 드래그 시 도형 통째로 이동
+        if (photoState.mode === 'circle') {
+          const s1 = imgToScreenNorm(photoState.pts.h1);
+          const s2 = imgToScreenNorm(photoState.pts.h2);
+          const cx = (s1.sx + s2.sx) / 2;
+          const cy = (s1.sy + s2.sy) / 2;
+          const rad = Math.max(0.05, Math.hypot(s2.sx - s1.sx, s2.sy - s1.sy) / 2);
+          if (Math.hypot(sx - cx, sy - cy) <= rad) {
+            photoState.draggingKey = 'moveCircle';
+            photoState.dragStartImg = imgPos;
+            photoState.dragStartShape = { h1: { ...photoState.pts.h1 }, h2: { ...photoState.pts.h2 } };
+            if (evt.cancelable) evt.preventDefault();
+            return;
+          }
+        } else {
+          const s1 = imgToScreenNorm(photoState.pts.r1);
+          const s2 = imgToScreenNorm(photoState.pts.r2);
+          const minX = Math.min(s1.sx, s2.sx), maxX = Math.max(s1.sx, s2.sx);
+          const minY = Math.min(s1.sy, s2.sy), maxY = Math.max(s1.sy, s2.sy);
+          if (sx >= minX && sx <= maxX && sy >= minY && sy <= maxY) {
+            photoState.draggingKey = 'moveRect';
+            photoState.dragStartImg = imgPos;
+            photoState.dragStartShape = { r1: { ...photoState.pts.r1 }, r2: { ...photoState.pts.r2 } };
+            if (evt.cancelable) evt.preventDefault();
+            return;
+          }
+        }
+
+        // 3) 확대 상태일 때 빈 곳 드래그 → 사진 이동(Pan)
+        if (photoState.zoom > 1.0) {
+          photoState.draggingKey = 'pan';
+          photoState.dragStartScreen = { sx, sy };
+          photoState.dragStartPan = { x: photoState.panX, y: photoState.panY };
           if (evt.cancelable) evt.preventDefault();
         }
       }
 
       function movePhotoDrag(evt) {
+        if (!photoState.img) return;
+        // 두 손가락 핀치 줌
+        if (evt.touches && evt.touches.length === 2 && photoState.pinchStartDist) {
+          if (evt.cancelable) evt.preventDefault();
+          const curDist = Math.hypot(
+            evt.touches[0].clientX - evt.touches[1].clientX,
+            evt.touches[0].clientY - evt.touches[1].clientY
+          );
+          const scale = curDist / photoState.pinchStartDist;
+          setPhotoZoom(photoState.pinchStartZoom * scale, 0.5, 0.5);
+          return;
+        }
+
         if (!photoState.draggingKey) return;
         if (evt.cancelable) evt.preventDefault();
-        photoState.pts[photoState.draggingKey] = getCanvasNormPos(evt);
+        const { sx, sy } = getScreenNormPos(evt);
+
+        if (photoState.draggingKey === 'pan') {
+          const dx = (photoState.dragStartScreen.sx - sx) / photoState.zoom;
+          const dy = (photoState.dragStartScreen.sy - sy) / photoState.zoom;
+          photoState.panX = photoState.dragStartPan.x + dx;
+          photoState.panY = photoState.dragStartPan.y + dy;
+          clampPan();
+          drawPhotoMeasure();
+          return;
+        }
+
+        const imgPos = screenToImgNorm(sx, sy);
+        if (photoState.draggingKey === 'moveCircle') {
+          const dx = imgPos.x - photoState.dragStartImg.x;
+          const dy = imgPos.y - photoState.dragStartImg.y;
+          photoState.pts.h1 = {
+            x: Math.max(0.01, Math.min(0.99, photoState.dragStartShape.h1.x + dx)),
+            y: Math.max(0.01, Math.min(0.99, photoState.dragStartShape.h1.y + dy))
+          };
+          photoState.pts.h2 = {
+            x: Math.max(0.01, Math.min(0.99, photoState.dragStartShape.h2.x + dx)),
+            y: Math.max(0.01, Math.min(0.99, photoState.dragStartShape.h2.y + dy))
+          };
+        } else if (photoState.draggingKey === 'moveRect') {
+          const dx = imgPos.x - photoState.dragStartImg.x;
+          const dy = imgPos.y - photoState.dragStartImg.y;
+          photoState.pts.r1 = {
+            x: Math.max(0.01, Math.min(0.99, photoState.dragStartShape.r1.x + dx)),
+            y: Math.max(0.01, Math.min(0.99, photoState.dragStartShape.r1.y + dy))
+          };
+          photoState.pts.r2 = {
+            x: Math.max(0.01, Math.min(0.99, photoState.dragStartShape.r2.x + dx)),
+            y: Math.max(0.01, Math.min(0.99, photoState.dragStartShape.r2.y + dy))
+          };
+        } else {
+          photoState.pts[photoState.draggingKey] = imgPos;
+        }
         drawPhotoMeasure();
       }
 
       function endPhotoDrag() {
         photoState.draggingKey = null;
+        photoState.pinchStartDist = null;
       }
 
       el.photoMeasureCanvas.addEventListener('mousedown', startPhotoDrag);
@@ -2932,6 +3174,22 @@
       el.photoMeasureCanvas.addEventListener('touchstart', startPhotoDrag, { passive: false });
       el.photoMeasureCanvas.addEventListener('touchmove', movePhotoDrag, { passive: false });
       el.photoMeasureCanvas.addEventListener('touchend', endPhotoDrag);
+      el.photoMeasureCanvas.addEventListener('wheel', (e) => {
+        if (!photoState.img) return;
+        e.preventDefault();
+        const { sx, sy } = getScreenNormPos(e);
+        const delta = e.deltaY < 0 ? 0.4 : -0.4;
+        setPhotoZoom(photoState.zoom + delta, sx, sy);
+      }, { passive: false });
+
+      el.btnZoomIn.addEventListener('click', () => setPhotoZoom(photoState.zoom + 0.5, 0.5, 0.5));
+      el.btnZoomOut.addEventListener('click', () => setPhotoZoom(photoState.zoom - 0.5, 0.5, 0.5));
+      el.btnZoomReset.addEventListener('click', () => {
+        photoState.zoom = 1.0;
+        photoState.panX = 0;
+        photoState.panY = 0;
+        drawPhotoMeasure();
+      });
 
       el.inputLeakPhoto.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
@@ -2941,12 +3199,15 @@
           const img = new Image();
           img.onload = () => {
             photoState.img = img;
+            photoState.zoom = 1.0;
+            photoState.panX = 0;
+            photoState.panY = 0;
             syncPhotoOdFromPipe();
             resetPhotoHandles();
             el.photoEmptyHint.classList.add('hidden');
             el.photoWorkspace.classList.remove('hidden');
             drawPhotoMeasure();
-            showToast('파란점을 관 양끝, 빨간점을 누수공에 맞춰 주세요.');
+            showToast('사진을 확대해 파란선은 관 외경, 빨간 도형은 누수공에 맞춰 주세요.');
           };
           img.src = ev.target.result;
         };
@@ -2959,7 +3220,13 @@
       });
       el.btnPhotoModeCircle.addEventListener('click', () => { photoState.mode = 'circle'; drawPhotoMeasure(); });
       el.btnPhotoModeCrack.addEventListener('click', () => { photoState.mode = 'crack'; drawPhotoMeasure(); });
-      el.btnResetPhotoLines.addEventListener('click', () => { resetPhotoHandles(); drawPhotoMeasure(); });
+      el.btnResetPhotoLines.addEventListener('click', () => {
+        photoState.zoom = 1.0;
+        photoState.panX = 0;
+        photoState.panY = 0;
+        resetPhotoHandles();
+        drawPhotoMeasure();
+      });
 
       el.btnApplyPhotoMeasure.addEventListener('click', () => {
         if (!photoState.img) return;
@@ -2973,42 +3240,47 @@
           showToast(`원형 누수공 Ø${cm}cm 적용 완료!`);
         } else {
           leakState.holeMode = 'crack';
-          const cw = Math.max(0.05, Math.round(m.holeCm * 100) / 100);
+          const cw = Math.max(0.05, Math.round(m.crackWCm * 100) / 100);
           const ch = Math.max(0.05, Math.round(m.crackHCm * 100) / 100);
           leakState.crackWCm = cw;
           leakState.crackHCm = ch;
           el.inputCrackW.value = cw;
           el.inputCrackH.value = ch;
           renderLeak();
-          showToast(`균열 ${cw}×${ch}cm 적용 완료!`);
+          showToast(`직사각형 균열 ${cw}×${ch}cm 적용 완료!`);
         }
       });
 
       el.btnSavePhotoJpg.addEventListener('click', () => {
         if (!photoState.img) return;
-        drawPhotoMeasure();
-        const src = el.photoMeasureCanvas;
+        const maxW = 900;
+        const imgH = Math.round(maxW * (photoState.img.height / photoState.img.width));
+        const footerH = 92;
         const out = document.createElement('canvas');
-        const footerH = 88;
-        out.width = src.width;
-        out.height = src.height + footerH;
+        out.width = maxW;
+        out.height = imgH + footerH;
         const ctx = out.getContext('2d');
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(0, 0, out.width, out.height);
-        ctx.drawImage(src, 0, 0);
+
+        // 저장 이미지에는 전체 원본 사진(1.0x) 위에 측정 도형을 깨끗하게 렌더링
+        const tmp = document.createElement('canvas');
+        tmp.width = maxW;
+        tmp.height = imgH;
+        const m = renderPhotoToContext(tmp.getContext('2d'), maxW, imgH, false);
+        ctx.drawImage(tmp, 0, 0);
 
         const pInfo = PIPE_MATERIALS[leakState.pipe] || PIPE_MATERIALS.dcip;
-        const m = computePhotoMetrics();
         const res = calculateLeakage();
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 20px "Noto Sans KR", sans-serif';
-        ctx.fillText(`현장 누수공 비례 측정 | ${pInfo.code} D${leakState.diameterMm} (외경 ${Number(photoState.odCm).toFixed(1)}cm)`, 20, src.height + 34);
+        ctx.font = 'bold 21px "Noto Sans KR", sans-serif';
+        ctx.fillText(`수량 계산기 | ${pInfo.code} D${leakState.diameterMm} (외경 ${Number(photoState.odCm).toFixed(1)}cm)`, 22, imgH + 36);
         ctx.fillStyle = '#fda4af';
-        ctx.font = 'bold 17px "Noto Sans KR", sans-serif';
+        ctx.font = 'bold 18px "Noto Sans KR", sans-serif';
         const measStr = photoState.mode === 'circle'
-          ? `측정: Ø${m.holeCm.toFixed(2)}cm (${m.areaCm2.toFixed(3)}cm²)`
-          : `측정: ${m.holeCm.toFixed(2)}×${m.crackHCm.toFixed(2)}cm (${m.areaCm2.toFixed(3)}cm²)`;
-        ctx.fillText(`${measStr}  |  추정 누수량: ${res.totalM3.toFixed(2)} m³ (${res.durText})`, 20, src.height + 66);
+          ? `원형 누수공: Ø${m.holeCm.toFixed(2)}cm (${m.areaCm2.toFixed(3)}cm²)`
+          : `직사각형 균열: ${m.crackWCm.toFixed(2)}×${m.crackHCm.toFixed(2)}cm (${m.areaCm2.toFixed(3)}cm²)`;
+        ctx.fillText(`${measStr}  |  추정 누수량: ${res.totalM3.toFixed(2)} m³ (${res.durText})`, 22, imgH + 68);
 
         const now = new Date();
         const pad = (n) => String(n).padStart(2, '0');
