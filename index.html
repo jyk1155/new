@@ -237,6 +237,26 @@
             <button id="btnGoSettings" type="button" class="text-[#0f4c81] font-semibold hover:underline shrink-0 ml-2">변경</button>
           </div>
 
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label for="inputHydrantDate" class="text-[11px] font-bold text-slate-600">작업일자</label>
+              <input id="inputHydrantDate" type="date" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c81]" />
+            </div>
+            <div class="space-y-1">
+              <span class="block text-[11px] font-bold text-slate-600">작업사진 (여러장 · ≤500KB)</span>
+              <label for="inputHydrantPhoto" class="cursor-pointer w-full h-9 px-2.5 rounded-xl border border-dashed border-sky-400 bg-sky-50/70 hover:bg-sky-100 text-[#0f4c81] text-xs font-bold flex items-center justify-center gap-1 transition">
+                <span>📷 사진 추가</span>
+              </label>
+              <input id="inputHydrantPhoto" type="file" accept="image/*" multiple class="hidden" />
+            </div>
+          </div>
+          <div id="hydrantPhotoPreviewWrap" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="hydrantPhotoCount" class="font-bold text-slate-600">첨부 0장</span>
+              <button id="btnClearHydrantPhoto" type="button" class="text-rose-600 font-bold hover:underline">전체 삭제</button>
+            </div>
+            <div id="hydrantPhotoGrid" class="flex gap-2 overflow-x-auto pb-1"></div>
+          </div>
           <div class="flex gap-2">
             <input id="inputLocation" type="text" placeholder="소화전 번호/위치 메모 (예: 강남-104)" class="flex-1 h-11 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]" />
             <button id="btnSaveRecord" type="button" class="px-4 h-11 rounded-xl bg-[#0f4c81] hover:bg-[#0c3d68] active:scale-[0.98] text-white text-sm font-bold transition shrink-0 shadow-sm">
@@ -529,6 +549,26 @@
           <div class="flex items-center justify-between text-xs text-slate-500">
             <span id="vFormulaSummary">소프트밸브 · D150 · 수압 3.0 kgf/cm² · C=0.60</span>
             <button id="btnVGoSettings" type="button" class="text-teal-700 font-semibold hover:underline shrink-0 ml-2">계수설정</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label for="inputValveDate" class="text-[11px] font-bold text-slate-600">작업일자</label>
+              <input id="inputValveDate" type="date" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            </div>
+            <div class="space-y-1">
+              <span class="block text-[11px] font-bold text-slate-600">작업사진 (여러장 · ≤500KB)</span>
+              <label for="inputValvePhoto" class="cursor-pointer w-full h-9 px-2.5 rounded-xl border border-dashed border-teal-400 bg-teal-50/70 hover:bg-teal-100 text-teal-800 text-xs font-bold flex items-center justify-center gap-1 transition">
+                <span>📷 사진 추가</span>
+              </label>
+              <input id="inputValvePhoto" type="file" accept="image/*" multiple class="hidden" />
+            </div>
+          </div>
+          <div id="valvePhotoPreviewWrap" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="valvePhotoCount" class="font-bold text-slate-600">첨부 0장</span>
+              <button id="btnClearValvePhoto" type="button" class="text-rose-600 font-bold hover:underline">전체 삭제</button>
+            </div>
+            <div id="valvePhotoGrid" class="flex gap-2 overflow-x-auto pb-1"></div>
           </div>
           <div class="flex gap-2">
             <input id="inputValveLocation" type="text" placeholder="퇴수밸브 번호/위치 메모 (예: 분당-퇴수02)" class="flex-1 h-11 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
@@ -933,6 +973,26 @@
         <!-- 누수량 기록 저장 -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
           <div class="text-xs text-slate-500" id="lFormulaSummary">DCIP · D100 · 수압 3.0 kgf/cm² · Cd=0.60</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label for="inputLeakDate" class="text-[11px] font-bold text-slate-600">작업일자</label>
+              <input id="inputLeakDate" type="date" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-rose-600" />
+            </div>
+            <div class="space-y-1">
+              <span class="block text-[11px] font-bold text-slate-600">작업사진 (여러장 · ≤500KB)</span>
+              <label for="inputLeakWorkPhoto" class="cursor-pointer w-full h-9 px-2.5 rounded-xl border border-dashed border-rose-400 bg-rose-50/70 hover:bg-rose-100 text-rose-800 text-xs font-bold flex items-center justify-center gap-1 transition">
+                <span>📷 사진 추가</span>
+              </label>
+              <input id="inputLeakWorkPhoto" type="file" accept="image/*" multiple class="hidden" />
+            </div>
+          </div>
+          <div id="leakPhotoPreviewWrap" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="leakPhotoCount" class="font-bold text-slate-600">첨부 0장</span>
+              <button id="btnClearLeakPhoto" type="button" class="text-rose-600 font-bold hover:underline">전체 삭제</button>
+            </div>
+            <div id="leakPhotoGrid" class="flex gap-2 overflow-x-auto pb-1"></div>
+          </div>
           <div class="flex gap-2">
             <input id="inputLeakLocation" type="text" placeholder="누수 위치/지점 메모 (예: 서초동 123 앞)" class="flex-1 h-11 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-600" />
             <button id="btnSaveLeakRecord" type="button" class="px-4 h-11 rounded-xl bg-rose-700 hover:bg-rose-800 active:scale-[0.98] text-white text-sm font-bold transition shrink-0 shadow-sm">
@@ -1163,6 +1223,32 @@
       </div>
     </div>
 
+    <!-- 저장된 작업사진 크게 보기 모달 -->
+    <div id="workPhotoModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+        <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="wpModalTitle" class="text-sm font-bold truncate">작업사진</div>
+            <div id="wpModalMeta" class="text-[11px] text-slate-300 truncate"></div>
+          </div>
+          <button id="btnCloseWorkPhoto" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm shrink-0" aria-label="닫기">✕</button>
+        </div>
+        <div class="relative bg-slate-950 flex items-center justify-center min-h-[220px] max-h-[60vh] overflow-hidden">
+          <img id="wpModalImg" src="" alt="저장된 작업사진" class="max-w-full max-h-[60vh] object-contain" />
+          <button id="btnWpPrev" type="button" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white font-bold text-base flex items-center justify-center" aria-label="이전 사진">◀</button>
+          <button id="btnWpNext" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white font-bold text-base flex items-center justify-center" aria-label="다음 사진">▶</button>
+          <span id="wpModalCounter" class="hidden absolute bottom-2 right-2 bg-black/65 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums">1 / 1</span>
+        </div>
+        <div class="p-3 bg-slate-50 space-y-2">
+          <div class="flex gap-2">
+            <button id="btnDownloadWorkPhoto" type="button" class="flex-1 py-2.5 rounded-xl bg-[#0f4c81] hover:bg-[#0c3d68] text-white text-xs font-bold transition">현재 사진 저장</button>
+            <button id="btnDownloadAllWorkPhotos" type="button" class="hidden flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">전체 저장 (2장)</button>
+          </div>
+          <button id="btnCloseWorkPhotoBottom" type="button" class="w-full py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 transition">닫기</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 안드로이드 설치 안내 모달 -->
     <div id="androidModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
@@ -1384,6 +1470,12 @@
         activeFormulaSummary: document.getElementById('activeFormulaSummary'),
         btnGoSettings: document.getElementById('btnGoSettings'),
         inputLocation: document.getElementById('inputLocation'),
+        inputHydrantDate: document.getElementById('inputHydrantDate'),
+        inputHydrantPhoto: document.getElementById('inputHydrantPhoto'),
+        hydrantPhotoPreviewWrap: document.getElementById('hydrantPhotoPreviewWrap'),
+        hydrantPhotoCount: document.getElementById('hydrantPhotoCount'),
+        hydrantPhotoGrid: document.getElementById('hydrantPhotoGrid'),
+        btnClearHydrantPhoto: document.getElementById('btnClearHydrantPhoto'),
         btnSaveRecord: document.getElementById('btnSaveRecord'),
 
         // 퇴수밸브 요소
@@ -1428,6 +1520,12 @@
         vFormulaSummary: document.getElementById('vFormulaSummary'),
         btnVGoSettings: document.getElementById('btnVGoSettings'),
         inputValveLocation: document.getElementById('inputValveLocation'),
+        inputValveDate: document.getElementById('inputValveDate'),
+        inputValvePhoto: document.getElementById('inputValvePhoto'),
+        valvePhotoPreviewWrap: document.getElementById('valvePhotoPreviewWrap'),
+        valvePhotoCount: document.getElementById('valvePhotoCount'),
+        valvePhotoGrid: document.getElementById('valvePhotoGrid'),
+        btnClearValvePhoto: document.getElementById('btnClearValvePhoto'),
         btnSaveValveRecord: document.getElementById('btnSaveValveRecord'),
 
         // 기록 & 설정 요소
@@ -1506,7 +1604,24 @@
         inputLeakMins: document.getElementById('inputLeakMins'),
         lFormulaSummary: document.getElementById('lFormulaSummary'),
         inputLeakLocation: document.getElementById('inputLeakLocation'),
+        inputLeakDate: document.getElementById('inputLeakDate'),
+        inputLeakWorkPhoto: document.getElementById('inputLeakWorkPhoto'),
+        leakPhotoPreviewWrap: document.getElementById('leakPhotoPreviewWrap'),
+        leakPhotoCount: document.getElementById('leakPhotoCount'),
+        leakPhotoGrid: document.getElementById('leakPhotoGrid'),
+        btnClearLeakPhoto: document.getElementById('btnClearLeakPhoto'),
         btnSaveLeakRecord: document.getElementById('btnSaveLeakRecord'),
+        workPhotoModal: document.getElementById('workPhotoModal'),
+        wpModalTitle: document.getElementById('wpModalTitle'),
+        wpModalMeta: document.getElementById('wpModalMeta'),
+        wpModalImg: document.getElementById('wpModalImg'),
+        btnWpPrev: document.getElementById('btnWpPrev'),
+        btnWpNext: document.getElementById('btnWpNext'),
+        wpModalCounter: document.getElementById('wpModalCounter'),
+        btnCloseWorkPhoto: document.getElementById('btnCloseWorkPhoto'),
+        btnCloseWorkPhotoBottom: document.getElementById('btnCloseWorkPhotoBottom'),
+        btnDownloadWorkPhoto: document.getElementById('btnDownloadWorkPhoto'),
+        btnDownloadAllWorkPhotos: document.getElementById('btnDownloadAllWorkPhotos'),
         inputLeakPhoto: document.getElementById('inputLeakPhoto'),
         photoEmptyHint: document.getElementById('photoEmptyHint'),
         photoWorkspace: document.getElementById('photoWorkspace'),
@@ -2019,12 +2134,18 @@
             : `${(isValve && item.spec ? escapeHtml(item.spec) + ' · ' : '')}${item.turns}회전 (${item.openPct}%) · ${item.minutes}분 · ${Math.round(item.flowLpm).toLocaleString('ko-KR')} L/min`;
           const valColor = isLeak ? 'text-rose-700' : (isValve ? 'text-teal-700' : 'text-[#0f4c81]');
           return `
-            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3">
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2.5">
+              ${(() => {
+                const phList = Array.isArray(item.photos) && item.photos.length > 0 ? item.photos : (item.photo ? [item.photo] : []);
+                if (phList.length === 0) return '';
+                const extra = phList.length > 1 ? `<span class="absolute bottom-0.5 right-0.5 bg-black/70 text-white text-[9px] font-bold px-1 rounded">+${phList.length - 1}</span>` : '';
+                return `<button type="button" data-photo-id="${item.id}" class="btn-view-photo relative shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 border-slate-200 bg-slate-100 hover:opacity-90 transition shadow-sm" aria-label="대표사진 크게 보기"><img src="${phList[0]}" alt="대표사진" class="w-full h-full object-cover" />${extra}</button>`;
+              })()}
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   ${badgeHtml}
                   <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(item.location)}</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">${escapeHtml(item.timeStr)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${escapeHtml(formatWorkSavedLabel(item))}</span>
                   ${item.worker ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold shrink-0">${escapeHtml(item.worker)}</span>` : ''}
                   ${item.pendingSync ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold shrink-0">대기중</span>` : ''}
                 </div>
@@ -2323,6 +2444,279 @@
         updateVTimerDisplay();
       });
 
+
+      // ============================================================
+      // 작업일자 기본값 & 다중 작업사진 500KB 이하 고화질 압축 + 갤러리 뷰어
+      // ============================================================
+      const pendingWorkPhotos = { hydrant: [], valve: [], leak: [] };
+      let currentViewingPhotos = [];
+      let currentViewingIdx = 0;
+
+      function getTodayYmd() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      }
+
+      function formatYmd(val) {
+        if (!val) return '';
+        const s = String(val).trim();
+        // 이미 YYYY-MM-DD 로 시작하는 경우
+        const mIso = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+        if (mIso) {
+          return `${mIso[1]}-${mIso[2].padStart(2, '0')}-${mIso[3].padStart(2, '0')}`;
+        }
+        // MM/DD 형식인 경우 올해 연도 보완
+        const mMd = s.match(/^(\d{1,2})\/(\d{1,2})/);
+        if (mMd) {
+          const y = new Date().getFullYear();
+          return `${y}-${mMd[1].padStart(2, '0')}-${mMd[2].padStart(2, '0')}`;
+        }
+        // "Wed Dec 02 2026 18:40:00 GMT+0900..." 같은 JS Date 문자열 파싱
+        const d = new Date(s);
+        if (!Number.isNaN(d.getTime())) {
+          const pad = (n) => String(n).padStart(2, '0');
+          return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+        return s;
+      }
+
+      function formatWorkSavedLabel(item) {
+        const workYmd = formatYmd(item.timeStr) || getTodayYmd();
+        const savedYmd = formatYmd(item.savedDate || item.updatedAt);
+        if (savedYmd) {
+          return `작업일시 : ${workYmd}(${savedYmd} 저장)`;
+        }
+        return `작업일시 : ${workYmd}`;
+      }
+
+      function formatRecordTimeStr(dateInputEl) {
+        return (dateInputEl && dateInputEl.value) ? dateInputEl.value : getTodayYmd();
+      }
+
+      // 500KB 이하 고화질 JPEG 압축 (긴 변 최대 1600px, 바이너리 크기 <= 500KB 보장)
+      function compressImageTo500KB(img) {
+        const maxDim = 1600;
+        let w = img.width || 1200;
+        let h = img.height || 900;
+        if (w >= h && w > maxDim) {
+          h = Math.round(h * (maxDim / w));
+          w = maxDim;
+        } else if (h > w && h > maxDim) {
+          w = Math.round(w * (maxDim / h));
+          h = maxDim;
+        }
+        const cvs = document.createElement('canvas');
+        cvs.width = w;
+        cvs.height = h;
+        const ctx = cvs.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // 500KB binary ≈ 683,000 Base64 chars
+        const maxChars = 680000;
+        const qualities = [0.86, 0.76, 0.66, 0.56, 0.46, 0.36];
+        for (const q of qualities) {
+          const dataUrl = cvs.toDataURL('image/jpeg', q);
+          if (dataUrl.length <= maxChars) return dataUrl;
+        }
+        return cvs.toDataURL('image/jpeg', 0.30);
+      }
+
+      function renderPendingPhotoGrid(key) {
+        const map = {
+          hydrant: { wrap: el.hydrantPhotoPreviewWrap, cnt: el.hydrantPhotoCount, grid: el.hydrantPhotoGrid },
+          valve:   { wrap: el.valvePhotoPreviewWrap,   cnt: el.valvePhotoCount,   grid: el.valvePhotoGrid },
+          leak:    { wrap: el.leakPhotoPreviewWrap,    cnt: el.leakPhotoCount,    grid: el.leakPhotoGrid }
+        };
+        const ui = map[key];
+        const list = pendingWorkPhotos[key] || [];
+        if (!ui) return;
+        ui.wrap.classList.toggle('hidden', list.length === 0);
+        ui.cnt.textContent = `작업사진 ${list.length}장 (사진 터치 시 대표사진 지정)`;
+        ui.grid.innerHTML = list.map((src, idx) => {
+          const kb = Math.round((src.length * 0.75) / 1024);
+          const isRep = idx === 0;
+          return `
+            <div class="relative shrink-0 w-16 h-16 rounded-lg overflow-hidden ${isRep ? 'border-2 border-amber-500 ring-2 ring-amber-200' : 'border border-slate-300'} bg-white">
+              <button type="button" data-pkey="${key}" data-pidx="${idx}" class="btn-set-rep-photo w-full h-full block" aria-label="대표사진으로 설정">
+                <img src="${src}" alt="첨부사진 ${idx + 1}" class="w-full h-full object-cover" />
+              </button>
+              ${isRep
+                ? `<span class="pointer-events-none absolute top-0.5 left-0.5 bg-amber-500 text-white text-[8px] font-extrabold px-1 rounded">★대표</span>`
+                : `<span class="pointer-events-none absolute top-0.5 left-0.5 bg-black/50 text-white text-[8px] font-semibold px-1 rounded">대표지정</span>`}
+              <span class="pointer-events-none absolute bottom-0 left-0 right-0 bg-black/60 text-white text-[9px] text-center tabular-nums">${kb}KB</span>
+              <button type="button" data-pkey="${key}" data-pidx="${idx}" class="btn-rm-pending-photo absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center" aria-label="사진 제거">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function bindWorkPhotoInput(fileInput, key, gridEl, clearBtn) {
+        fileInput.addEventListener('change', (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length === 0) return;
+          let done = 0;
+          files.forEach((file) => {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              const img = new Image();
+              img.onload = () => {
+                const dataUrl = compressImageTo500KB(img);
+                pendingWorkPhotos[key].push(dataUrl);
+                done += 1;
+                if (done === files.length) {
+                  renderPendingPhotoGrid(key);
+                  showToast(`작업사진 ${files.length}장 추가됨 (500KB 이하 압축)`);
+                }
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+          });
+          fileInput.value = '';
+        });
+
+        gridEl.addEventListener('click', (e) => {
+          const rmBtn = e.target.closest('.btn-rm-pending-photo');
+          if (rmBtn) {
+            const idx = Number(rmBtn.dataset.pidx);
+            pendingWorkPhotos[key].splice(idx, 1);
+            renderPendingPhotoGrid(key);
+            return;
+          }
+          const repBtn = e.target.closest('.btn-set-rep-photo');
+          if (repBtn) {
+            const idx = Number(repBtn.dataset.pidx);
+            if (idx > 0 && idx < pendingWorkPhotos[key].length) {
+              const [picked] = pendingWorkPhotos[key].splice(idx, 1);
+              pendingWorkPhotos[key].unshift(picked);
+              renderPendingPhotoGrid(key);
+              showToast('선택한 사진이 대표사진으로 설정되었습니다.');
+            }
+          }
+        });
+
+        clearBtn.addEventListener('click', () => clearPendingPhoto(key));
+      }
+
+      bindWorkPhotoInput(el.inputHydrantPhoto, 'hydrant', el.hydrantPhotoGrid, el.btnClearHydrantPhoto);
+      bindWorkPhotoInput(el.inputValvePhoto, 'valve', el.valvePhotoGrid, el.btnClearValvePhoto);
+      bindWorkPhotoInput(el.inputLeakWorkPhoto, 'leak', el.leakPhotoGrid, el.btnClearLeakPhoto);
+
+      function clearPendingPhoto(key) {
+        pendingWorkPhotos[key] = [];
+        renderPendingPhotoGrid(key);
+      }
+
+      function renderWorkPhotoModal() {
+        if (!currentViewingPhotoItem || currentViewingPhotos.length === 0) return;
+        const total = currentViewingPhotos.length;
+        const idx = Math.max(0, Math.min(total - 1, currentViewingIdx));
+        currentViewingIdx = idx;
+        el.wpModalTitle.textContent = currentViewingPhotoItem.location || '작업사진';
+        el.wpModalMeta.textContent = `${formatWorkSavedLabel(currentViewingPhotoItem)} · ${currentViewingPhotoItem.totalM3.toFixed(2)} m³${currentViewingPhotoItem.worker ? ' · ' + currentViewingPhotoItem.worker : ''}`;
+        el.wpModalImg.src = currentViewingPhotos[idx];
+        const multi = total > 1;
+        el.btnWpPrev.classList.toggle('hidden', !multi);
+        el.btnWpNext.classList.toggle('hidden', !multi);
+        el.wpModalCounter.classList.toggle('hidden', !multi);
+        el.wpModalCounter.textContent = `${idx + 1} / ${total}`;
+        el.btnDownloadAllWorkPhotos.classList.toggle('hidden', !multi);
+        el.btnDownloadAllWorkPhotos.textContent = `전체 저장 (${total}장)`;
+      }
+
+      function closeWorkPhotoModal() {
+        el.workPhotoModal.classList.add('hidden');
+        currentViewingPhotoItem = null;
+        currentViewingPhotos = [];
+      }
+      el.btnWpPrev.addEventListener('click', () => {
+        if (currentViewingPhotos.length <= 1) return;
+        currentViewingIdx = (currentViewingIdx - 1 + currentViewingPhotos.length) % currentViewingPhotos.length;
+        renderWorkPhotoModal();
+      });
+      el.btnWpNext.addEventListener('click', () => {
+        if (currentViewingPhotos.length <= 1) return;
+        currentViewingIdx = (currentViewingIdx + 1) % currentViewingPhotos.length;
+        renderWorkPhotoModal();
+      });
+      el.btnCloseWorkPhoto.addEventListener('click', closeWorkPhotoModal);
+      el.btnCloseWorkPhotoBottom.addEventListener('click', closeWorkPhotoModal);
+      el.workPhotoModal.addEventListener('click', (e) => {
+        if (e.target === el.workPhotoModal) closeWorkPhotoModal();
+      });
+      function toDirectDriveDownloadUrl(url) {
+        const m = String(url || '').match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (m) return `https://drive.google.com/uc?export=download&id=${m[1]}`;
+        return url;
+      }
+
+      function downloadSinglePhotoSource(src, filename) {
+        if (!src) return;
+        if (src.startsWith('data:')) {
+          const b64 = src.split(',')[1];
+          if (b64) saveDownloadFile(filename, 'image/jpeg', b64, true);
+          return;
+        }
+        const dlUrl = toDirectDriveDownloadUrl(src);
+        try {
+          if (window.AndroidDownloader && typeof window.AndroidDownloader.downloadBatch === 'function') {
+            window.AndroidDownloader.downloadBatch(JSON.stringify([{ filename, url: dlUrl }]));
+            return;
+          }
+        } catch (e) {}
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = filename;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      el.btnDownloadWorkPhoto.addEventListener('click', () => {
+        const src = currentViewingPhotos[currentViewingIdx];
+        if (!currentViewingPhotoItem || !src) return;
+        const safeLoc = String(currentViewingPhotoItem.location || '작업사진').replace(/[\\/:*?"<>|\s]+/g, '_');
+        const dateTag = formatYmd(currentViewingPhotoItem.timeStr) || getTodayYmd();
+        downloadSinglePhotoSource(src, `작업사진_${dateTag}_${safeLoc}_${currentViewingIdx + 1}.jpg`);
+      });
+
+      el.btnDownloadAllWorkPhotos.addEventListener('click', () => {
+        if (!currentViewingPhotoItem || currentViewingPhotos.length === 0) return;
+        const safeLoc = String(currentViewingPhotoItem.location || '작업사진').replace(/[\\/:*?"<>|\s]+/g, '_');
+        const dateTag = formatYmd(currentViewingPhotoItem.timeStr) || getTodayYmd();
+        const total = currentViewingPhotos.length;
+
+        // 안드로이드 APK 네이티브 일괄 저장 브릿지
+        try {
+          if (window.AndroidDownloader && typeof window.AndroidDownloader.downloadBatch === 'function') {
+            const items = currentViewingPhotos.map((src, i) => {
+              const fname = `작업사진_${dateTag}_${safeLoc}_${i + 1}.jpg`;
+              if (src.startsWith('data:')) {
+                return { filename: fname, base64: src.split(',')[1] || '' };
+              }
+              return { filename: fname, url: toDirectDriveDownloadUrl(src) };
+            });
+            window.AndroidDownloader.downloadBatch(JSON.stringify(items));
+            showToast(`사진 ${total}장 일괄 저장을 시작합니다...`);
+            return;
+          }
+        } catch (e) {}
+
+        // 웹 브라우저 (아이폰·PC·크롬) 순차 일괄 다운로드
+        showToast(`사진 ${total}장을 순차적으로 저장합니다...`);
+        currentViewingPhotos.forEach((src, i) => {
+          setTimeout(() => {
+            const fname = `작업사진_${dateTag}_${safeLoc}_${i + 1}.jpg`;
+            downloadSinglePhotoSource(src, fname);
+          }, i * 400);
+        });
+      });
+
       // [소화전] 기록 저장
       el.btnSaveRecord.addEventListener('click', () => {
         const res = calculateDischarge(state.turns, state.minutes);
@@ -2330,9 +2724,7 @@
           showToast('회전수와 방류시간을 0보다 크게 입력해 주세요.');
           return;
         }
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        const timeStr = `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        const timeStr = formatRecordTimeStr(el.inputHydrantDate);
         const loc = el.inputLocation.value.trim() || `소화전 작업 #${history.length + 1}`;
 
         const newItem = {
@@ -2341,6 +2733,7 @@
           spec: `D${settings.diameterMm}`,
           location: loc,
           timeStr,
+          savedDate: getTodayYmd(),
           turns: state.turns,
           minutes: state.minutes,
           openPct: res.openPct,
@@ -2348,11 +2741,13 @@
           totalLiters: res.totalLiters,
           totalM3: res.totalM3,
           worker: (settings.syncWorker || '').trim(),
+          photos: pendingWorkPhotos.hydrant.slice(),
           pendingSync: Boolean(settings.syncUrl && settings.syncAuto !== false)
         };
         history.unshift(newItem);
         saveStorage();
         el.inputLocation.value = '';
+        clearPendingPhoto('hydrant');
         renderHistory();
         showToast(`${loc} (${res.totalM3.toFixed(2)} m³) 저장 완료`);
         if (settings.syncUrl && settings.syncAuto !== false) pushRecordToCloud(newItem);
@@ -2366,9 +2761,7 @@
           return;
         }
         const vInfo = VALVE_TYPES[valveState.type] || VALVE_TYPES.soft;
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        const timeStr = `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        const timeStr = formatRecordTimeStr(el.inputValveDate);
         const loc = el.inputValveLocation.value.trim() || `퇴수밸브 #${history.length + 1}`;
 
         const newItem = {
@@ -2377,6 +2770,7 @@
           spec: `${vInfo.name} D${valveState.diameterMm}`,
           location: loc,
           timeStr,
+          savedDate: getTodayYmd(),
           turns: valveState.turns,
           minutes: valveState.minutes,
           openPct: res.openPct,
@@ -2384,18 +2778,35 @@
           totalLiters: res.totalLiters,
           totalM3: res.totalM3,
           worker: (settings.syncWorker || '').trim(),
+          photos: pendingWorkPhotos.valve.slice(),
           pendingSync: Boolean(settings.syncUrl && settings.syncAuto !== false)
         };
         history.unshift(newItem);
         saveStorage();
         el.inputValveLocation.value = '';
+        clearPendingPhoto('valve');
         renderHistory();
         showToast(`${loc} (${res.totalM3.toFixed(2)} m³) 저장 완료`);
         if (settings.syncUrl && settings.syncAuto !== false) pushRecordToCloud(newItem);
       });
 
-      // 기록 개별 삭제 (이벤트 위임)
+      // 기록 작업사진 크게 보기 & 개별 삭제 (이벤트 위임)
+      let currentViewingPhotoItem = null;
       el.historyList.addEventListener('click', (e) => {
+        const photoBtn = e.target.closest('.btn-view-photo');
+        if (photoBtn) {
+          const pid = photoBtn.dataset.photoId;
+          const item = history.find((x) => x.id === pid);
+          const phList = item ? (Array.isArray(item.photos) && item.photos.length > 0 ? item.photos : (item.photo ? [item.photo] : [])) : [];
+          if (item && phList.length > 0) {
+            currentViewingPhotoItem = item;
+            currentViewingPhotos = phList;
+            currentViewingIdx = 0;
+            renderWorkPhotoModal();
+            el.workPhotoModal.classList.remove('hidden');
+          }
+          return;
+        }
         const btn = e.target.closest('.btn-del-item');
         if (!btn) return;
         const id = btn.dataset.delId;
@@ -2449,7 +2860,7 @@
           const detailStr = item.category === 'leak'
             ? `${item.durText || (item.minutes + '분')}`
             : `${item.turns}회전(${item.openPct}%) / ${item.minutes}분`;
-          lines.push(`${idx + 1}. (${catLabel}) ${item.location}${specStr} (${item.timeStr}) - ${detailStr} → ${item.totalM3.toFixed(2)} m³`);
+          lines.push(`${idx + 1}. (${catLabel}) ${item.location}${specStr} (${formatWorkSavedLabel(item)}) - ${detailStr} → ${item.totalM3.toFixed(2)} m³`);
         });
         copyText(lines.join('\n'));
       });
@@ -2464,7 +2875,7 @@
         }
         const header = ['일시', '구분', '규격/종류', '위치/메모', '회전수', '개도율(%)', '시간(분)', '분당유량(L/min)', '수량(m3)', '수량(L)'];
         const rows = list.map((i) => [
-          i.timeStr,
+          formatWorkSavedLabel(i),
           i.category === 'leak' ? '누수량' : (i.category === 'valve' ? '퇴수밸브' : '소화전'),
           `"${String(i.spec || '').replace(/"/g, '""')}"`,
           `"${String(i.location).replace(/"/g, '""')}"`,
@@ -3912,7 +4323,11 @@
           const cm = Math.max(0.05, Math.round(m.holeCm * 100) / 100);
           leakState.holeDiamCm = cm;
           el.inputHoleDiam.value = cm;
-          renderLeak();
+          const todayYmd = getTodayYmd();
+      if (el.inputHydrantDate) el.inputHydrantDate.value = todayYmd;
+      if (el.inputValveDate) el.inputValveDate.value = todayYmd;
+      if (el.inputLeakDate) el.inputLeakDate.value = todayYmd;
+      renderLeak();
           showToast(`원형 누수공 Ø${cm}cm 적용 완료!`);
         } else {
           leakState.holeMode = 'crack';
@@ -4069,10 +4484,18 @@
           return;
         }
         const pInfo = PIPE_MATERIALS[leakState.pipe] || PIPE_MATERIALS.dcip;
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        const timeStr = `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        const timeStr = formatRecordTimeStr(el.inputLeakDate);
         const loc = el.inputLeakLocation.value.trim() || `누수 지점 #${history.length + 1}`;
+        const leakPhotos = pendingWorkPhotos.leak.slice();
+        if (leakPhotos.length === 0 && photoState.img) {
+          const tmpCvs = document.createElement('canvas');
+          const mW = 1200;
+          const mH = Math.round(mW * (photoState.img.height / photoState.img.width));
+          tmpCvs.width = mW;
+          tmpCvs.height = mH;
+          renderPhotoToContext(tmpCvs.getContext('2d'), mW, mH, false);
+          leakPhotos.push(compressImageTo500KB(tmpCvs));
+        }
 
         const newItem = {
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -4081,6 +4504,7 @@
           durText: res.durText,
           location: loc,
           timeStr,
+          savedDate: getTodayYmd(),
           turns: 0,
           minutes: Math.round(res.totalMins),
           openPct: 100,
@@ -4088,11 +4512,13 @@
           totalLiters: res.totalLiters,
           totalM3: res.totalM3,
           worker: (settings.syncWorker || '').trim(),
+          photos: leakPhotos,
           pendingSync: Boolean(settings.syncUrl && settings.syncAuto !== false)
         };
         history.unshift(newItem);
         saveStorage();
         el.inputLeakLocation.value = '';
+        clearPendingPhoto('leak');
         renderHistory();
         showToast(`${loc} (${res.totalM3.toFixed(2)} m³) 저장 완료`);
         if (settings.syncUrl && settings.syncAuto !== false) pushRecordToCloud(newItem);
@@ -4149,7 +4575,7 @@
             body: JSON.stringify(payload)
           });
           const data = await res.json();
-          return Boolean(data && data.ok);
+          return (data && data.ok) ? data : false;
         } catch (err) {
           return false;
         }
@@ -4157,9 +4583,12 @@
 
       async function pushRecordToCloud(item) {
         setSyncStatusUi('syncing', '클라우드에 저장 전송 중...');
-        const ok = await postCloudAction({ action: 'add', record: item });
-        if (ok) {
+        const resp = await postCloudAction({ action: 'add', record: item });
+        if (resp) {
           item.pendingSync = false;
+          if (Array.isArray(resp.photos) && resp.photos.length > 0) {
+            item.photos = resp.photos;
+          }
           saveStorage();
           renderHistory();
           const now = new Date();
@@ -4206,9 +4635,23 @@
             throw new Error(data?.error || '응답 형식 오류');
           }
 
+          // 로컬에 저장된 사진 맵 백업 (구버전 Apps Script 동기화 시 로컬 사진이 지워지지 않도록 보호)
+          const localPhotoMap = new Map();
+          history.forEach((item) => {
+            const ph = Array.isArray(item.photos) && item.photos.length > 0 ? item.photos : (item.photo ? [item.photo] : []);
+            if (ph.length > 0) localPhotoMap.set(String(item.id), ph);
+          });
+
           const cloudIds = new Set(data.records.map((r) => String(r.id)));
           const stillPending = history.filter((i) => i.pendingSync && !cloudIds.has(String(i.id)));
-          const merged = [...stillPending, ...data.records.map((r) => ({ ...r, pendingSync: false }))];
+          const merged = [
+            ...stillPending,
+            ...data.records.map((r) => {
+              const cloudPhotos = Array.isArray(r.photos) && r.photos.length > 0 ? r.photos : (r.photo ? [r.photo] : []);
+              const preservedPhotos = cloudPhotos.length > 0 ? cloudPhotos : (localPhotoMap.get(String(r.id)) || []);
+              return { ...r, photos: preservedPhotos, pendingSync: false };
+            })
+          ];
           merged.sort((a, b) => {
             const ta = parseInt(String(a.id).split('_')[0], 10) || 0;
             const tb = parseInt(String(b.id).split('_')[0], 10) || 0;
