@@ -540,8 +540,18 @@
 
       </section>
 
-      <!-- [탭 3] 누수량 산정 화면 (신규 추가) -->
+      <!-- [탭 3] 누수량 산정 화면 -->
       <section id="viewLeak" class="hidden space-y-4">
+
+        <!-- 누수량 산정 방식 전환 버튼 -->
+        <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5">
+          <button id="btnLeakModeStd" type="button" class="py-2 px-2 rounded-xl text-xs font-bold transition bg-rose-700 text-white shadow-sm">
+            표준 오리피스
+          </button>
+          <button id="btnLeakModeExcel" type="button" class="py-2 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100">
+            유량계수/토압 보정
+          </button>
+        </div>
 
         <!-- 누수량 결과 요약 카드 -->
         <div class="bg-gradient-to-br from-[#b91c1c] to-[#dc2626] rounded-2xl p-4 text-white shadow-lg">
@@ -550,6 +560,7 @@
               <div class="text-xs text-rose-100 font-medium flex items-center gap-1.5 flex-wrap">
                 <span>추정 총 누수량</span>
                 <span id="lBadgeSpec" class="bg-white/15 text-[10px] px-2 py-0.5 rounded-full">DCIP · D100 · Ø0.5cm</span>
+                <span id="lModeBadge" class="bg-amber-400/25 text-amber-100 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300/40">표준 오리피스</span>
               </div>
               <div class="mt-1 flex items-baseline gap-1.5">
                 <span id="lResTons" class="text-4xl font-extrabold tracking-tight tabular-nums">0.00</span>
@@ -1173,7 +1184,20 @@
         pep:  { code: 'PEP',  name: '수도용PE관',   kind: '연성관', defaultCd: 0.68 }
       };
 
+      // 엑셀 시트(적출 및 수리내역 AX4:BG6) 수압별 유량계수표
+      const EXCEL_PRESSURE_C = {
+        1: 0.27, 2: 0.38, 3: 0.46, 4: 0.53, 5: 0.60,
+        6: 0.66, 7: 0.71, 8: 0.76, 9: 0.804, 10: 0.846
+      };
+
+      function getExcelPressureCoeff(pKgf) {
+        const pInt = Math.floor(Math.max(1, Number(pKgf) || 1));
+        if (pInt >= 10) return 0.846;
+        return EXCEL_PRESSURE_C[pInt] || 0.27;
+      }
+
       let leakState = {
+        calcMode: 'standard', // 'standard' (표준 오리피스) | 'excel' (수압계수/토압보정)
         pipe: 'dcip',
         diameterMm: 100,
         pressureKgf: 3.0,
@@ -1317,7 +1341,10 @@
         btnShowFormulaH: document.getElementById('btnShowFormulaH'),
         btnShowFormulaV: document.getElementById('btnShowFormulaV'),
         btnShowFormulaL: document.getElementById('btnShowFormulaL'),
+        btnLeakModeStd: document.getElementById('btnLeakModeStd'),
+        btnLeakModeExcel: document.getElementById('btnLeakModeExcel'),
         lBadgeSpec: document.getElementById('lBadgeSpec'),
+        lModeBadge: document.getElementById('lModeBadge'),
         lResTons: document.getElementById('lResTons'),
         lResLiters: document.getElementById('lResLiters'),
         lDurationHint: document.getElementById('lDurationHint'),
@@ -1495,12 +1522,17 @@
         return { flowLpm, flowM3h, totalLiters, totalM3, openPct, flowPct, ratio, usedC: c };
       }
 
-      // 누수량 산정 계산 (오리피스 누수 공식 Q = Cd * A * sqrt(2gH))
+      // 누수량 산정 계산 (표준 오리피스 vs 수압계수/토압보정 50%)
       function calculateLeakage() {
-        const g = 9.80665;
+        const isExcel = leakState.calcMode === 'excel';
+        const g = isExcel ? 9.8 : 9.80665;
         const pKgf = Math.max(0, Number(leakState.pressureKgf) || 0);
         const headM = pKgf * 10;
-        const cd = Math.max(0.05, Math.min(1.0, Number(leakState.coeffCd) || 0.60));
+        const cd = isExcel
+          ? getExcelPressureCoeff(pKgf)
+          : Math.max(0.05, Math.min(1.0, Number(leakState.coeffCd) || 0.60));
+        const earthFactor = isExcel ? 0.5 : 1.0;
+
         const pipeDiamMm = Math.max(1, Number(leakState.diameterMm) || 100);
         const pipeDiamCm = pipeDiamMm / 10;
         const pipeAreaCm2 = Math.PI * Math.pow(pipeDiamCm / 2, 2);
@@ -1525,7 +1557,8 @@
         const effAreaCm2 = capped ? pipeAreaCm2 : rawAreaCm2;
         const areaM2 = effAreaCm2 / 1e4;
         const velocity = Math.sqrt(2 * g * headM);
-        const qM3s = cd * areaM2 * velocity;
+        const qRawM3s = cd * areaM2 * velocity;
+        const qM3s = qRawM3s * earthFactor;
         const flowLpm = qM3s * 60 * 1000;
         const flowM3h = qM3s * 3600;
         const flowM3d = flowM3h * 24;
@@ -1546,7 +1579,7 @@
 
         return {
           pipeDiamMm, pipeAreaCm2, rawAreaCm2, effAreaCm2, capped, areaM2,
-          headM, velocity, cd, qM3s, flowLpm, flowM3h, flowM3d,
+          isExcel, g, headM, velocity, cd, earthFactor, qRawM3s, qM3s, flowLpm, flowM3h, flowM3d,
           totalHours, totalMins, totalM3, totalLiters, holeDesc, durText
         };
       }
@@ -1570,10 +1603,29 @@
           ? Math.round(res.flowM3d).toLocaleString('ko-KR')
           : res.flowM3d.toFixed(1);
 
-        el.lPipeHint.textContent = `${pInfo.kind} · 권장 Cd=${pInfo.defaultCd.toFixed(2)}`;
+        const isExcel = leakState.calcMode === 'excel';
+        el.btnLeakModeStd.className = !isExcel
+          ? 'py-2 px-2 rounded-xl text-xs font-bold transition bg-rose-700 text-white shadow-sm'
+          : 'py-2 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100';
+        el.btnLeakModeExcel.className = isExcel
+          ? 'py-2 px-2 rounded-xl text-xs font-bold transition bg-amber-600 text-white shadow-sm'
+          : 'py-2 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100';
+
+        el.lModeBadge.textContent = isExcel ? '유량계수/토압(50%) 보정' : '표준 오리피스';
+        el.inputLeakCoeff.disabled = isExcel;
+        el.inputLeakCoeff.classList.toggle('bg-slate-100', isExcel);
+        el.inputLeakCoeff.classList.toggle('text-slate-500', isExcel);
+        if (isExcel) {
+          el.inputLeakCoeff.value = res.cd;
+          el.lPipeHint.textContent = `수압별 계수 자동적용 (C=${res.cd}) · 토압 50%`;
+          el.lFormulaSummary.textContent = `[유량계수/토압(50%) 보정] ${pInfo.code} D${leakState.diameterMm} · 수압 ${Number(leakState.pressureKgf).toFixed(1)} → C=${res.cd} · 토압 50% (연방지량 ${Math.round(res.flowM3d * 365).toLocaleString('ko-KR')} m³/년)`;
+        } else {
+          el.inputLeakCoeff.value = Number(leakState.coeffCd).toFixed(2);
+          el.lPipeHint.textContent = `${pInfo.kind} · 권장 Cd=${pInfo.defaultCd.toFixed(2)}`;
+          el.lFormulaSummary.textContent = `[표준 오리피스] ${pInfo.name}(${pInfo.code}) · D${leakState.diameterMm} · 수압 ${Number(leakState.pressureKgf).toFixed(1)} kgf/cm² · Cd=${res.cd.toFixed(2)}`;
+        }
         el.lHoleWarn.classList.toggle('hidden', !res.capped);
         el.selectLeakDiam.value = String(leakState.diameterMm);
-        el.lFormulaSummary.textContent = `${pInfo.name}(${pInfo.code}) · D${leakState.diameterMm} · 수압 ${Number(leakState.pressureKgf).toFixed(1)} kgf/cm² · Cd=${res.cd.toFixed(2)}`;
 
         // 관종 버튼 스타일
         document.querySelectorAll('.lpipe-btn').forEach((btn) => {
@@ -2366,17 +2418,60 @@
             areaStepLine += ` → 관경 단면적 상한(${res.pipeAreaCm2.toFixed(2)} cm²) 적용`;
           }
 
+          if (res.isExcel) {
+            const pInt = Math.min(10, Math.floor(Math.max(1, pKgf)));
+            const qRawDay = res.qRawM3s * 86400;
+            const annualM3 = res.flowM3d * 365;
+            return {
+              title: '상수도 누수량 산출근거 (유량계수/토압(50%) 보정)',
+              filePrefix: `누수량_보정_${pInfo.code}_D${leakState.diameterMm}_${fileDate}`,
+              dateStr,
+              summaryItems: [
+                ['산정 방식', '유량계수/토압(50%) 보정 (엑셀 양식 동일)'],
+                ['관종 / 관경', `${pInfo.name}(${pInfo.code}) · D${leakState.diameterMm}`],
+                ['관로 수압 (P)', `${pKgf.toFixed(1)} kgf/cm² (수두 ${res.headM.toFixed(1)} m → 정수부 ${pInt} 기준 C=${res.cd})`],
+                ['누수공 크기', `${res.holeDesc} (유효 단면적 ${res.effAreaCm2.toFixed(3)} cm²)`],
+                ['1일 방지량 / 연방지량', `${res.flowM3d.toFixed(2)} m³/일  /  ${annualM3.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m³/년`],
+                ['누수 지속시간', `${res.durText} (${res.totalHours.toFixed(2)} 시간)`],
+                ['최종 산정 누수량', `${res.totalM3.toFixed(2)} m³ (${Math.round(res.totalLiters).toLocaleString('ko-KR')} L)`]
+              ],
+              formulaLines: [
+                'Q_이론 = C(P) × A × √(2 × 9.8 × H) × 86,400  [m³/일]',
+                areaFormulaLine,
+                'Q_보정 = Q_이론 ÷ 2  (지중 토압 보정 50%)  [m³/일]',
+                'V = (Q_보정 ÷ 24) × T_hr  [m³]'
+              ],
+              coeffs: [
+                ['C(P)', `수압별 유량계수표 (소수점 버림 ROUNDDOWN(${pKgf.toFixed(1)})=${pInt} → ${res.cd})`],
+                ['A', `누수공 유효 단면적 (${res.effAreaCm2.toFixed(3)} cm² = ${res.areaM2.toExponential(4)} m²)`],
+                ['g', '중력가속도 (9.8 m/s², 엑셀 기준)'],
+                ['H', `압력수두 = P × 10 (${res.headM.toFixed(1)} m)`],
+                ['토압보정', '지중 매설관 토압 저항 감액 50% (÷ 2)'],
+                ['T_hr', `총 누수 지속시간 (${res.durText} = ${res.totalHours.toFixed(2)} 시간)`]
+              ],
+              steps: [
+                areaStepLine,
+                `2) 압력수두 H = ${pKgf.toFixed(1)} × 10 = ${res.headM.toFixed(1)} m, 수압별 계수 C(${pInt}) = ${res.cd}`,
+                `3) 이론 유속 v = √(2 × 9.8 × ${res.headM.toFixed(1)}) = ${res.velocity.toFixed(3)} m/s`,
+                `4) 1일 이론 누수량 Q_이론 = ${res.cd} × ${res.areaM2.toExponential(4)} × ${res.velocity.toFixed(3)} × 86,400 = ${qRawDay.toFixed(2)} m³/일`,
+                `5) 토압 보정(50%) 1일 방지량 Q_보정 = ${qRawDay.toFixed(2)} ÷ 2 = ${res.flowM3d.toFixed(2)} m³/일 (시간당 ${res.flowM3h.toFixed(3)} m³/hr)`,
+                `6) 최종 산정 누수량 V = ${res.flowM3h.toFixed(3)} × ${res.totalHours.toFixed(2)}시간 = ${res.totalM3.toFixed(2)} m³ (연방지량 ${annualM3.toFixed(2)} m³/년)`
+              ]
+            };
+          }
+
           return {
-            title: '상수도 누수량 산출근거',
-            filePrefix: `누수량_${pInfo.code}_D${leakState.diameterMm}_산출근거_${fileDate}`,
+            title: '상수도 누수량 산출근거 (표준 오리피스)',
+            filePrefix: `누수량_표준_${pInfo.code}_D${leakState.diameterMm}_${fileDate}`,
             dateStr,
             summaryItems: [
+              ['산정 방식', '표준 오리피스 공식 (자유 방출 100%)'],
               ['관종 / 관경', `${pInfo.name}(${pInfo.code}) · D${leakState.diameterMm} (${pInfo.kind})`],
               ['관로 수압 (P)', `${pKgf.toFixed(1)} kgf/cm² (≈ ${pMpa.toFixed(2)} MPa · 수두 ${res.headM.toFixed(1)} m)`],
               ['누수공 크기', `${res.holeDesc} (유효 단면적 ${res.effAreaCm2.toFixed(3)} cm²)`],
               ['유량계수 (Cd)', `${res.cd.toFixed(2)}`],
               ['누수 지속시간', `${res.durText} (${res.totalHours.toFixed(2)} 시간)`],
-              ['시간당 / 1일 누수량', `${res.flowM3h.toFixed(2)} m³/hr  /  ${res.flowM3d.toFixed(1)} m³/일`],
+              ['시간당 / 1일 누수량', `${res.flowM3h.toFixed(2)} m³/hr  /  ${res.flowM3d.toFixed(2)} m³/일`],
               ['추정 총 누수량', `${res.totalM3.toFixed(2)} m³ (${Math.round(res.totalLiters).toLocaleString('ko-KR')} L)`]
             ],
             formulaLines: [
@@ -3287,6 +3382,18 @@
         const fname = `누수측정사진_${pInfo.code}_D${leakState.diameterMm}_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}.jpg`;
         const b64 = out.toDataURL('image/jpeg', 0.92).split(',')[1];
         saveDownloadFile(fname, 'image/jpeg', b64, true);
+      });
+
+      // [누수량] 산정 방식 전환 (표준 오리피스 vs 수압계수/토압보정)
+      el.btnLeakModeStd.addEventListener('click', () => {
+        leakState.calcMode = 'standard';
+        renderLeak();
+        showToast('표준 오리피스 공식 적용됨');
+      });
+      el.btnLeakModeExcel.addEventListener('click', () => {
+        leakState.calcMode = 'excel';
+        renderLeak();
+        showToast('유량계수/토압(50%) 보정 적용됨');
       });
 
       // [누수량] 이벤트 리스너
